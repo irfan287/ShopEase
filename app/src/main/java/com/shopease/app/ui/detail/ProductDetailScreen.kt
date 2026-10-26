@@ -72,9 +72,15 @@ fun ProductDetailScreen(
             )
         },
         bottomBar = {
-            if (uiState is ProductDetailUiState.Success) {
+            val state = uiState
+            if (state is ProductDetailUiState.Success) {
+                val inStock = state.product.stock > 0
                 Button(
-                    onClick = onAddToCartClick,
+                    onClick = {
+                        viewModel.addToCart(state.product)
+                        onAddToCartClick()
+                    },
+                    enabled = inStock,
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
@@ -83,7 +89,7 @@ fun ProductDetailScreen(
                 ) {
                     Icon(Icons.Filled.ShoppingCart, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Add to Cart")
+                    Text(text = if (inStock) "Add to Cart" else "Out of stock")
                 }
             }
         }

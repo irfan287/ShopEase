@@ -3,6 +3,8 @@ package com.shopease.app.ui.detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shopease.app.data.model.Product
+import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +16,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProductDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: ProductRepository
+    private val repository: ProductRepository,
+    private val cartRepository: CartRepository
 ) : ViewModel() {
 
     private val productId: Int = checkNotNull(savedStateHandle["productId"])
@@ -38,6 +41,12 @@ class ProductDetailViewModel @Inject constructor(
                         "Could not load product details. Please check your internet connection."
                     )
                 }
+        }
+    }
+
+    fun addToCart(product: Product) {
+        viewModelScope.launch {
+            cartRepository.addToCart(product)
         }
     }
 }
