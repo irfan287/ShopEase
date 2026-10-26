@@ -1,6 +1,8 @@
 package com.shopease.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,9 +15,9 @@ import com.shopease.app.ui.home.HomeScreen
 import com.shopease.app.ui.login.LoginScreen
 import com.shopease.app.ui.login.LoginViewModel
 import com.shopease.app.ui.orders.OrdersScreen
+import com.shopease.app.ui.profile.AccountDetailsScreen
+import com.shopease.app.ui.profile.ProfileScreen
 import com.shopease.app.ui.signup.SignUpScreen
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun AppNavGraph(startDestination: String) {
@@ -64,7 +66,7 @@ fun AppNavGraph(startDestination: String) {
                     navController.navigate(Screen.ProductDetail.createRoute(id))
                 },
                 onCartClick = { navController.navigate(Screen.Cart.route) },
-                onOrdersClick = { navController.navigate(Screen.Orders.route) },
+                onProfileClick = { navController.navigate(Screen.Profile.route) },
                 onAssistantClick = { navController.navigate(Screen.Assistant.route) }
             )
         }
@@ -101,6 +103,24 @@ fun AppNavGraph(startDestination: String) {
 
         composable(Screen.Assistant.route) {
             AssistantScreen(onBackClick = { navController.popBackStack() })
+        }
+
+        composable(Screen.Profile.route) {
+            ProfileScreen(
+                onBackClick = { navController.popBackStack() },
+                onAccountDetailsClick = { navController.navigate(Screen.AccountDetails.route) },
+                onOrderHistoryClick = { navController.navigate(Screen.Orders.route) },
+                onLoggedOut = {
+                    navController.navigate(Screen.Login.route) {
+                        // Clear the whole back stack so Back cannot return to Home
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Screen.AccountDetails.route) {
+            AccountDetailsScreen(onBackClick = { navController.popBackStack() })
         }
     }
 }

@@ -10,4 +10,6 @@ sealed class Screen(val route: String) {
     data object Cart : Screen("cart")
     data object Orders : Screen("orders")
     data object Assistant : Screen("assistant")
+    data object Profile : Screen("profile")
+    data object AccountDetails : Screen("account_details")
 }
