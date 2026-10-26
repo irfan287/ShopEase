@@ -11,22 +11,49 @@ import com.shopease.app.ui.cart.CartScreen
 import com.shopease.app.ui.detail.ProductDetailScreen
 import com.shopease.app.ui.home.HomeScreen
 import com.shopease.app.ui.login.LoginScreen
+import com.shopease.app.ui.login.LoginViewModel
 import com.shopease.app.ui.orders.OrdersScreen
+import com.shopease.app.ui.signup.SignUpScreen
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun AppNavGraph() {
+fun AppNavGraph(startDestination: String) {
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Login.route
+        startDestination = startDestination
     ) {
-        composable(Screen.Login.route) {
+        composable(Screen.Login.route) { backStackEntry ->
+            // Sign Up puts the new email into this entry's SavedStateHandle
+            val registeredEmail by backStackEntry.savedStateHandle
+                .getStateFlow<String?>(LoginViewModel.KEY_REGISTERED_EMAIL, null)
+                .collectAsStateWithLifecycle()
+
             LoginScreen(
+                registeredEmail = registeredEmail,
+                onRegisteredEmailHandled = {
+                    backStackEntry.savedStateHandle[LoginViewModel.KEY_REGISTERED_EMAIL] = null
+                },
                 onLoginSuccess = {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
+                },
+                onSignUpClick = { navController.navigate(Screen.SignUp.route) }
+            )
+        }
+
+        composable(Screen.SignUp.route) {
+            SignUpScreen(
+                onBackClick = { navController.popBackStack() },
+                onSignUpSuccess = { email ->
+                    // Hand the new email back to the Login screen, then return to it
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(LoginViewModel.KEY_REGISTERED_EMAIL, email)
+                    navController.popBackStack()
                 }
             )
         }

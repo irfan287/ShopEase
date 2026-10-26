@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -49,9 +50,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+private val SuccessGreen = Color(0xFF2E7D32)
+
 @Composable
 fun LoginScreen(
+    registeredEmail: String?,
+    onRegisteredEmailHandled: () -> Unit,
     onLoginSuccess: () -> Unit,
+    onSignUpClick: () -> Unit,
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -61,6 +67,14 @@ fun LoginScreen(
     // Listen for the one-time "login success" event and navigate
     LaunchedEffect(Unit) {
         viewModel.loginSuccess.collect { onLoginSuccess() }
+    }
+
+    // A new account was just created on the Sign Up screen
+    LaunchedEffect(registeredEmail) {
+        if (registeredEmail != null) {
+            viewModel.onAccountCreated(registeredEmail)
+            onRegisteredEmailHandled()
+        }
     }
 
     Scaffold { innerPadding ->
@@ -97,14 +111,28 @@ fun LoginScreen(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
+                uiState.infoMessage?.let { message ->
+                    Text(
+                        text = message,
+                        color = SuccessGreen,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
                 OutlinedTextField(
-                    value = uiState.username,
-                    onValueChange = viewModel::onUsernameChange,
-                    label = { Text(text = "Username") },
+                    value = uiState.emailOrUsername,
+                    onValueChange = viewModel::onEmailOrUsernameChange,
+                    label = { Text(text = "Email or username") },
                     leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
                     singleLine = true,
                     enabled = !uiState.isLoading,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
                     keyboardActions = KeyboardActions(
                         onNext = { focusManager.moveFocus(FocusDirection.Down) }
                     ),
@@ -170,6 +198,13 @@ fun LoginScreen(
                     } else {
                         Text(text = "Sign In")
                     }
+                }
+
+                TextButton(
+                    onClick = onSignUpClick,
+                    enabled = !uiState.isLoading
+                ) {
+                    Text(text = "Don't have an account? Sign up")
                 }
 
                 TextButton(

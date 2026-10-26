@@ -199,7 +199,10 @@ private fun CartSummaryBar(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            SummaryRow(label = "Price (${summary.itemCount} items)", value = formatInr(summary.totalMrp))
+            SummaryRow(
+                label = "Price (${summary.itemCount} ${if (summary.itemCount == 1) "item" else "items"})",
+                value = formatInr(summary.totalMrp)
+            )
             SummaryRow(
                 label = "Discount",
                 value = "−" + formatInr(summary.savings),

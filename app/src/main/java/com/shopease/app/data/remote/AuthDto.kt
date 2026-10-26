@@ -14,12 +14,14 @@ data class LoginResponse(
     val email: String?,
     val firstName: String?,
     val lastName: String?,
+    val image: String?,
     val accessToken: String?
 )
 
 fun LoginResponse.toUser(): User = User(
     id = id ?: 0,
-    username = username.orEmpty(),
     fullName = listOfNotNull(firstName, lastName).joinToString(" ").ifBlank { username.orEmpty() },
-    email = email.orEmpty()
+    email = email.orEmpty(),
+    imageUrl = image,
+    isLocalAccount = false
 )

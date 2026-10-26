@@ -2,6 +2,7 @@ package com.shopease.app.ui.navigation
 
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
+    data object SignUp : Screen("sign_up")
     data object Home : Screen("home")
     data object ProductDetail : Screen("product_detail/{productId}") {
         fun createRoute(productId: Int) = "product_detail/$productId"

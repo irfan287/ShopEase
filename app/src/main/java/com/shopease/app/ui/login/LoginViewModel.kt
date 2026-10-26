@@ -27,8 +27,20 @@ class LoginViewModel @Inject constructor(
     private val _loginSuccess = MutableSharedFlow<Unit>()
     val loginSuccess: SharedFlow<Unit> = _loginSuccess.asSharedFlow()
 
-    fun onUsernameChange(value: String) {
-        _uiState.update { it.copy(username = value, errorMessage = null) }
+    // Called when the user comes back from Sign Up with a new account
+    fun onAccountCreated(email: String) {
+        _uiState.update {
+            it.copy(
+                emailOrUsername = email,
+                password = "",
+                errorMessage = null,
+                infoMessage = "Account created. Please sign in."
+            )
+        }
+    }
+
+    fun onEmailOrUsernameChange(value: String) {
+        _uiState.update { it.copy(emailOrUsername = value, errorMessage = null) }
     }
 
     fun onPasswordChange(value: String) {
@@ -37,7 +49,12 @@ class LoginViewModel @Inject constructor(
 
     fun useDemoAccount() {
         _uiState.update {
-            it.copy(username = DEMO_USERNAME, password = DEMO_PASSWORD, errorMessage = null)
+            it.copy(
+                emailOrUsername = DEMO_USERNAME,
+                password = DEMO_PASSWORD,
+                errorMessage = null,
+                infoMessage = null
+            )
         }
     }
 
@@ -45,22 +62,22 @@ class LoginViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isLoading) return
 
-        val validationError = LoginValidator.validate(state.username, state.password)
+        val validationError = LoginValidator.validate(state.emailOrUsername, state.password)
         if (validationError != null) {
-            _uiState.update { it.copy(errorMessage = validationError) }
+            _uiState.update { it.copy(errorMessage = validationError, infoMessage = null) }
             return
         }
 
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        _uiState.update { it.copy(isLoading = true, errorMessage = null, infoMessage = null) }
         viewModelScope.launch {
-            authRepository.login(state.username, state.password)
+            authRepository.login(state.emailOrUsername, state.password)
                 .onSuccess {
                     _uiState.update { it.copy(isLoading = false) }
                     _loginSuccess.emit(Unit)
                 }
                 .onFailure { error ->
                     val message = if (error is InvalidCredentialsException) {
-                        "Invalid username or password."
+                        "Invalid email/username or password."
                     } else {
                         "Could not connect. Please check your internet connection."
                     }
@@ -70,6 +87,7 @@ class LoginViewModel @Inject constructor(
     }
 
     companion object {
+        const val KEY_REGISTERED_EMAIL = "registered_email"
         private const val DEMO_USERNAME = "emilys"
         private const val DEMO_PASSWORD = "emilyspass"
     }
