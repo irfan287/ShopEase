@@ -45,10 +45,8 @@ fun AppNavGraph() {
         composable(
             route = Screen.ProductDetail.route,
             arguments = listOf(navArgument("productId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            val productId = backStackEntry.arguments?.getInt("productId") ?: 0
+        ) {
             ProductDetailScreen(
-                productId = productId,
                 onBackClick = { navController.popBackStack() },
                 onAddToCartClick = { navController.navigate(Screen.Cart.route) }
             )

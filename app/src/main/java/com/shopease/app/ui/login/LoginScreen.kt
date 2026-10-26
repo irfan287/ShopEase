@@ -7,7 +7,7 @@ import com.shopease.app.ui.components.PlaceholderScreen
 fun LoginScreen(onLoginClick: () -> Unit) {
     PlaceholderScreen(
         title = "ShopEase",
-        description = "Welcome to ShopEase. Sign in to start Shopping",
+        description = "Welcome to ShopEase. Sign in to Start Shopping.",
         actions = listOf("Login" to onLoginClick)
     )
 }
