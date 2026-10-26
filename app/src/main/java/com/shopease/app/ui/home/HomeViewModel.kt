@@ -3,6 +3,7 @@ package com.shopease.app.ui.home
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.shopease.app.data.model.Product
 import com.shopease.app.data.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,11 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    private var allProducts: List<Product> = emptyList()
+    private var categories: List<String> = emptyList()
+    private var searchQuery: String = ""
+    private var selectedCategory: String? = null
+
     init {
         loadProducts()
     }
@@ -29,7 +35,9 @@ class HomeViewModel @Inject constructor(
             repository.getProducts()
                 .onSuccess { products ->
                     Log.d(TAG, "Loaded ${products.size} products")
-                    _uiState.value = HomeUiState.Success(products)
+                    allProducts = products.sortedBy { categoryRank(it.category) }
+                    categories = allProducts.map { it.category }.distinct()
+                    applyFilters()
                 }
                 .onFailure { error ->
                     Log.e(TAG, "Failed to load products: ${error.message}", error)
@@ -40,7 +48,50 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun onSearchQueryChange(query: String) {
+        searchQuery = query
+        applyFilters()
+    }
+
+    fun onCategorySelected(category: String?) {
+        selectedCategory = category
+        applyFilters()
+    }
+
+    private fun applyFilters() {
+        val query = searchQuery.trim()
+        val filtered = allProducts.filter { product ->
+            val matchesCategory = selectedCategory == null || product.category == selectedCategory
+            val matchesQuery = query.isEmpty() ||
+                    product.title.contains(query, ignoreCase = true) ||
+                    product.brand.contains(query, ignoreCase = true) ||
+                    product.category.contains(query, ignoreCase = true)
+            matchesCategory && matchesQuery
+        }
+        _uiState.value = HomeUiState.Success(
+            products = filtered,
+            categories = categories,
+            selectedCategory = selectedCategory,
+            searchQuery = searchQuery
+        )
+    }
+
+    // Popular categories appear first; anything not listed goes to the end.
+    private fun categoryRank(category: String): Int {
+        val index = FEATURED_CATEGORIES.indexOf(category)
+        return if (index == -1) FEATURED_CATEGORIES.size else index
+    }
+
     companion object {
         private const val TAG = "HomeViewModel"
+
+        private val FEATURED_CATEGORIES = listOf(
+            "smartphones", "laptops", "tablets", "mobile-accessories",
+            "mens-shirts", "womens-dresses", "tops", "mens-shoes", "womens-shoes",
+            "mens-watches", "womens-watches", "sunglasses", "womens-bags", "womens-jewellery",
+            "fragrances", "beauty", "skin-care",
+            "furniture", "home-decoration", "kitchen-accessories", "groceries",
+            "sports-accessories", "motorcycle", "vehicle"
+        )
     }
 }
