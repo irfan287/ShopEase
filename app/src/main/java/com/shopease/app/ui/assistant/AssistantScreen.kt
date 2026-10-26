@@ -7,7 +7,7 @@ import com.shopease.app.ui.components.PlaceholderScreen
 fun AssistantScreen(onBackClick: () -> Unit) {
     PlaceholderScreen(
         title = "AI Shopping Assistant",
-        description = "Gemini AI chat Day 11 mein aayega.",
+        description = "This feature is coming soon",
         onBackClick = onBackClick
     )
 }

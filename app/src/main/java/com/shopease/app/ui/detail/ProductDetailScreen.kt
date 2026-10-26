@@ -11,7 +11,7 @@ fun ProductDetailScreen(
 ) {
     PlaceholderScreen(
         title = "Product Details",
-        description = "Product ID: $productId. Details Day 6 mein aayengi.",
+        description = "Products details are coming soon.",
         onBackClick = onBackClick,
         actions = listOf("Add to Cart" to onAddToCartClick)
     )

@@ -10,7 +10,7 @@ fun OrdersScreen(
 ) {
     PlaceholderScreen(
         title = "My Orders",
-        description = "Order history Day 8 mein aayegi.",
+        description = "Your order history will appear here. This feature is coming soon.",
         onBackClick = onBackClick,
         actions = listOf("Continue Shopping" to onContinueShoppingClick)
     )

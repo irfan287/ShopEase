@@ -10,7 +10,7 @@ fun CartScreen(
 ) {
     PlaceholderScreen(
         title = "My Cart",
-        description = "Cart items Day 7 mein Room database se aayenge.",
+        description = "Your cart will appear here. This feature is coming soon.",
         onBackClick = onBackClick,
         actions = listOf("Checkout" to onCheckoutClick)
     )
