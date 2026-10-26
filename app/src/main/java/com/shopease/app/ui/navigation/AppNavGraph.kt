@@ -23,7 +23,7 @@ fun AppNavGraph() {
     ) {
         composable(Screen.Login.route) {
             LoginScreen(
-                onLoginClick = {
+                onLoginSuccess = {
                     navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }

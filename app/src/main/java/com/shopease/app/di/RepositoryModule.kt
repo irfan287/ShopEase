@@ -1,5 +1,7 @@
 package com.shopease.app.di
 
+import com.shopease.app.data.repository.AuthRepository
+import com.shopease.app.data.repository.AuthRepositoryImpl
 import com.shopease.app.data.repository.ProductRepository
 import com.shopease.app.data.repository.ProductRepositoryImpl
 import dagger.Binds
@@ -17,4 +19,10 @@ abstract class RepositoryModule {
     abstract fun bindProductRepository(
         impl: ProductRepositoryImpl
     ): ProductRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(
+        impl: AuthRepositoryImpl
+    ): AuthRepository
 }
