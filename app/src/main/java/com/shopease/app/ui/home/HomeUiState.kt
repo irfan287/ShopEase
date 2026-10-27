@@ -9,7 +9,8 @@ sealed interface HomeUiState {
         val products: List<Product>,
         val categories: List<String>,
         val selectedCategory: String?,
-        val searchQuery: String
+        val searchQuery: String,
+        val sortOption: SortOption
     ) : HomeUiState
 
     data class Error(val message: String) : HomeUiState

@@ -38,6 +38,7 @@ class HomeViewModel @Inject constructor(
     private var categories: List<String> = emptyList()
     private var searchQuery: String = ""
     private var selectedCategory: String? = null
+    private var sortOption: SortOption = SortOption.RELEVANCE
 
     init {
         loadProducts()
@@ -72,6 +73,12 @@ class HomeViewModel @Inject constructor(
         applyFilters()
     }
 
+    fun onSortSelected(option: SortOption) {
+        sortOption = option
+        applyFilters()
+    }
+
+    // Filter by category and search first, then sort what is left
     private fun applyFilters() {
         val query = searchQuery.trim()
         val filtered = allProducts.filter { product ->
@@ -83,10 +90,11 @@ class HomeViewModel @Inject constructor(
             matchesCategory && matchesQuery
         }
         _uiState.value = HomeUiState.Success(
-            products = filtered,
+            products = filtered.applySort(sortOption),
             categories = categories,
             selectedCategory = selectedCategory,
-            searchQuery = searchQuery
+            searchQuery = searchQuery,
+            sortOption = sortOption
         )
     }
 

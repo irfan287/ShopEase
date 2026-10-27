@@ -5,6 +5,7 @@ import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.ProductRepository
 import com.shopease.app.ui.home.HomeUiState
 import com.shopease.app.ui.home.HomeViewModel
+import com.shopease.app.ui.home.SortOption
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -27,9 +28,9 @@ class HomeViewModelTest {
     private val cartRepository: CartRepository = mockk()
 
     private val products = listOf(
-        product(id = 1, title = "Essence Mascara", category = "beauty", brand = "Essence"),
-        product(id = 2, title = "iPhone 13 Pro", category = "smartphones", brand = "Apple"),
-        product(id = 3, title = "MacBook Pro", category = "laptops", brand = "Apple")
+        product(id = 1, title = "Essence Mascara", category = "beauty", brand = "Essence", price = 500.0, rating = 4.0),
+        product(id = 2, title = "iPhone 13 Pro", category = "smartphones", brand = "Apple", price = 80000.0, rating = 4.8),
+        product(id = 3, title = "MacBook Pro", category = "laptops", brand = "Apple", price = 120000.0, rating = 4.5)
     )
 
     @Before
@@ -85,15 +86,45 @@ class HomeViewModelTest {
         assertEquals("iPhone 13 Pro", state.products.first().title)
     }
 
-    private fun product(id: Int, title: String, category: String, brand: String) = Product(
+    @Test
+    fun `sort by price low to high orders cheapest first`() = runTest {
+        coEvery { productRepository.getProducts() } returns Result.success(products)
+        val viewModel = createViewModel()
+
+        viewModel.onSortSelected(SortOption.PRICE_LOW_TO_HIGH)
+
+        val state = viewModel.uiState.value as HomeUiState.Success
+        assertEquals(listOf(500.0, 80000.0, 120000.0), state.products.map { it.price })
+        assertEquals(SortOption.PRICE_LOW_TO_HIGH, state.sortOption)
+    }
+
+    @Test
+    fun `sort by rating orders highest rated first`() = runTest {
+        coEvery { productRepository.getProducts() } returns Result.success(products)
+        val viewModel = createViewModel()
+
+        viewModel.onSortSelected(SortOption.RATING)
+
+        val state = viewModel.uiState.value as HomeUiState.Success
+        assertEquals(listOf("iPhone 13 Pro", "MacBook Pro", "Essence Mascara"), state.products.map { it.title })
+    }
+
+    private fun product(
+        id: Int,
+        title: String,
+        category: String,
+        brand: String,
+        price: Double = 100.0,
+        rating: Double = 4.5
+    ) = Product(
         id = id,
         title = title,
         description = "",
         category = category,
-        price = 100.0,
-        mrp = 120.0,
+        price = price,
+        mrp = price * 1.2,
         discountPercentage = 10.0,
-        rating = 4.5,
+        rating = rating,
         stock = 10,
         brand = brand,
         thumbnail = "",
