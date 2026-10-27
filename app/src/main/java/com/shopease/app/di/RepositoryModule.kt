@@ -4,6 +4,8 @@ import com.shopease.app.data.repository.AuthRepository
 import com.shopease.app.data.repository.AuthRepositoryImpl
 import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.CartRepositoryImpl
+import com.shopease.app.data.repository.OrderRepository
+import com.shopease.app.data.repository.OrderRepositoryImpl
 import com.shopease.app.data.repository.ProductRepository
 import com.shopease.app.data.repository.ProductRepositoryImpl
 import dagger.Binds
@@ -27,4 +29,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCartRepository(impl: CartRepositoryImpl): CartRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindOrderRepository(impl: OrderRepositoryImpl): OrderRepository
 }

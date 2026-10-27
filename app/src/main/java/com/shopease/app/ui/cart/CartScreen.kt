@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,9 +34,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +59,7 @@ import com.shopease.app.data.model.CartCalculator
 import com.shopease.app.data.model.CartItem
 import com.shopease.app.data.model.CartSummary
 import com.shopease.app.ui.util.formatInr
+import kotlin.math.roundToInt
 
 private val SavingsGreen = Color(0xFF2E7D32)
 
@@ -60,10 +67,18 @@ private val SavingsGreen = Color(0xFF2E7D32)
 @Composable
 fun CartScreen(
     onBackClick: () -> Unit,
-    onCheckoutClick: () -> Unit,
+    onOrderPlaced: () -> Unit,
     viewModel: CartViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showOrderSummary by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        viewModel.orderPlaced.collect {
+            showOrderSummary = false
+            onOrderPlaced()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -78,7 +93,10 @@ fun CartScreen(
         },
         bottomBar = {
             if (uiState.items.isNotEmpty()) {
-                CartSummaryBar(summary = uiState.summary, onCheckoutClick = onCheckoutClick)
+                CartSummaryBar(
+                    summary = uiState.summary,
+                    onCheckoutClick = { showOrderSummary = true }
+                )
             }
         }
     ) { innerPadding ->
@@ -111,6 +129,19 @@ fun CartScreen(
                 }
             }
         }
+    }
+
+    if (showOrderSummary && uiState.items.isNotEmpty()) {
+        OrderSummaryDialog(
+            summary = uiState.summary,
+            isPlacingOrder = uiState.isPlacingOrder,
+            errorMessage = uiState.orderError,
+            onConfirm = viewModel::placeOrder,
+            onDismiss = {
+                showOrderSummary = false
+                viewModel.clearOrderError()
+            }
+        )
     }
 }
 
@@ -187,6 +218,36 @@ private fun CartItemRow(
 }
 
 @Composable
+private fun PriceBreakdown(summary: CartSummary) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SummaryRow(
+            label = "Price (${summary.itemCount} ${if (summary.itemCount == 1) "item" else "items"})",
+            value = formatInr(summary.totalMrp)
+        )
+        SummaryRow(
+            label = "Discount",
+            value = "−" + formatInr(summary.savings),
+            valueColor = SavingsGreen
+        )
+        SummaryRow(
+            label = "GST (${(CartCalculator.GST_RATE * 100).roundToInt()}%)",
+            value = "+" + formatInr(summary.gst)
+        )
+        SummaryRow(
+            label = "Shipping",
+            value = if (summary.shipping == 0.0) "FREE" else formatInr(summary.shipping),
+            valueColor = if (summary.shipping == 0.0) SavingsGreen else Color.Unspecified
+        )
+        HorizontalDivider()
+        SummaryRow(
+            label = "Total amount",
+            value = formatInr(summary.grandTotal),
+            bold = true
+        )
+    }
+}
+
+@Composable
 private fun CartSummaryBar(
     summary: CartSummary,
     onCheckoutClick: () -> Unit
@@ -199,27 +260,20 @@ private fun CartSummaryBar(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            SummaryRow(
-                label = "Price (${summary.itemCount} ${if (summary.itemCount == 1) "item" else "items"})",
-                value = formatInr(summary.totalMrp)
-            )
-            SummaryRow(
-                label = "Discount",
-                value = "−" + formatInr(summary.savings),
-                valueColor = SavingsGreen
-            )
-            HorizontalDivider()
-            SummaryRow(
-                label = "Total amount",
-                value = formatInr(summary.totalPrice),
-                bold = true
-            )
+            PriceBreakdown(summary = summary)
             if (summary.savings >= 1) {
                 Text(
                     text = "You save ${formatInr(summary.savings)} on this order",
                     color = SavingsGreen,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold
+                )
+            }
+            if (summary.shipping > 0) {
+                Text(
+                    text = "Free shipping on orders of ${formatInr(CartCalculator.FREE_SHIPPING_THRESHOLD)} or more",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Button(
@@ -232,6 +286,49 @@ private fun CartSummaryBar(
             }
         }
     }
+}
+
+@Composable
+private fun OrderSummaryDialog(
+    summary: CartSummary,
+    isPlacingOrder: Boolean,
+    errorMessage: String?,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!isPlacingOrder) onDismiss() },
+        title = { Text(text = "Order summary") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                PriceBreakdown(summary = summary)
+                if (errorMessage != null) {
+                    Text(
+                        text = errorMessage,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onConfirm, enabled = !isPlacingOrder) {
+                if (isPlacingOrder) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(text = "Place order")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isPlacingOrder) {
+                Text(text = "Cancel")
+            }
+        }
+    )
 }
 
 @Composable
@@ -291,3 +388,4 @@ private fun EmptyCart(
         }
     }
 }
+

@@ -84,8 +84,9 @@ fun AppNavGraph(startDestination: String) {
         composable(Screen.Cart.route) {
             CartScreen(
                 onBackClick = { navController.popBackStack() },
-                onCheckoutClick = {
+                onOrderPlaced = {
                     navController.navigate(Screen.Orders.route) {
+                        // Remove the cart from the back stack, so Back from Orders goes Home
                         popUpTo(Screen.Home.route)
                     }
                 }

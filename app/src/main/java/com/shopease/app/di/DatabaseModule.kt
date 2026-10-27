@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.shopease.app.data.local.AppDatabase
 import com.shopease.app.data.local.CartDao
+import com.shopease.app.data.local.OrderDao
 import com.shopease.app.data.local.UserDao
 import dagger.Module
 import dagger.Provides
@@ -30,4 +31,7 @@ object DatabaseModule {
 
     @Provides
     fun provideUserDao(database: AppDatabase): UserDao = database.userDao()
+
+    @Provides
+    fun provideOrderDao(database: AppDatabase): OrderDao = database.orderDao()
 }
