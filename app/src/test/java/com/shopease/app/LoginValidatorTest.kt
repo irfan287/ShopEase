@@ -35,4 +35,10 @@ class LoginValidatorTest {
     fun `valid input returns no error`() {
         assertNull(LoginValidator.validate("emilys", "emilyspass"))
     }
+
+    @Test
+    fun `valid email `(){
+        val result = LoginValidator.validate("irfan@test.com","test999")
+        assertNull(result)
+    }
 }
