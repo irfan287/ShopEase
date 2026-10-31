@@ -8,6 +8,8 @@ import com.shopease.app.data.repository.OrderRepository
 import com.shopease.app.data.repository.OrderRepositoryImpl
 import com.shopease.app.data.repository.ProductRepository
 import com.shopease.app.data.repository.ProductRepositoryImpl
+import com.shopease.app.data.repository.AiRepository
+import com.shopease.app.data.repository.AiRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -33,4 +35,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindOrderRepository(impl: OrderRepositoryImpl): OrderRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAiRepository(impl: AiRepositoryImpl): AiRepository
+
 }
