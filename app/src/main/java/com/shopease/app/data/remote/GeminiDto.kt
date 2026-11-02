@@ -1,8 +1,10 @@
 package com.shopease.app.data.remote
 
 
+// The full request: the conversation, plus optional instructions for the AI
 data class GeminiRequest(
     val contents: List<GeminiContent>,
+    val systemInstruction: GeminiContent? = null,
     val generationConfig: GenerationConfig? = null
 )
 
