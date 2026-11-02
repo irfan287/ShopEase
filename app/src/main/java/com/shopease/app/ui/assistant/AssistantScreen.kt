@@ -2,6 +2,7 @@ package com.shopease.app.ui.assistant
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shopease.app.ui.components.ProductCard
 
 private val SUGGESTIONS = listOf(
     "Suggest a phone under ₹20,000",
@@ -33,6 +35,7 @@ private val SUGGESTIONS = listOf(
 @Composable
 fun AssistantScreen(
     onBackClick: () -> Unit,
+    onProductClick: (Int) -> Unit,
     viewModel: AssistantViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -79,7 +82,7 @@ fun AssistantScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(uiState.messages, key = { it.id }) { message ->
-                    MessageBubble(message)
+                    MessageBubble(message = message, onProductClick = onProductClick)
                 }
                 if (uiState.isThinking) {
                     item { ThinkingBubble() }
@@ -90,7 +93,10 @@ fun AssistantScreen(
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage) {
+private fun MessageBubble(
+    message: ChatMessage,
+    onProductClick: (Int) -> Unit
+) {
     val isUser = message.fromUser
     val background = when {
         isUser -> MaterialTheme.colorScheme.primary
@@ -102,27 +108,42 @@ private fun MessageBubble(message: ChatMessage) {
         message.isError -> MaterialTheme.colorScheme.onErrorContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
-    ) {
-        Surface(
-            color = background,
-            // Small corner on the speaker's side, like a chat bubble tail
-            shape = RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 16.dp,
-                bottomEnd = if (isUser) 4.dp else 16.dp,
-                bottomStart = if (isUser) 16.dp else 4.dp
-            ),
-            modifier = Modifier.widthIn(max = 300.dp)
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
         ) {
-            Text(
-                text = message.text,
-                color = textColor,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-            )
+            Surface(
+                color = background,
+                // Small corner on the speaker's side, like a chat bubble tail
+                shape = RoundedCornerShape(
+                    topStart = 16.dp,
+                    topEnd = 16.dp,
+                    bottomEnd = if (isUser) 4.dp else 16.dp,
+                    bottomStart = if (isUser) 16.dp else 4.dp
+                ),
+                modifier = Modifier.widthIn(max = 300.dp)
+            ) {
+                Text(
+                    text = message.text,
+                    color = textColor,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                )
+            }
+        }
+        // Recommended products: the same ProductCard as on Home, in a horizontal row
+        if (message.products.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(message.products, key = { it.id }) { product ->
+                    ProductCard(
+                        product = product,
+                        onClick = { onProductClick(product.id) },
+                        modifier = Modifier.width(150.dp)
+                    )
+                }
+            }
         }
     }
 }

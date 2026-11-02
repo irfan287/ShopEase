@@ -1,6 +1,7 @@
 package com.shopease.app.data.repository
 
 import com.shopease.app.BuildConfig
+import com.shopease.app.data.model.Product
 import com.shopease.app.data.remote.GeminiContent
 import com.shopease.app.data.remote.GeminiPart
 import com.shopease.app.data.remote.GeminiRequest
@@ -9,16 +10,20 @@ import com.shopease.app.data.remote.GenerationConfig
 import com.shopease.app.data.remote.replyText
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 // One message in a conversation, as the repository sees it
 data class ChatTurn(val text: String, val fromUser: Boolean)
+
+// The assistant's answer: text to show + ids of the products it recommended
+data class AssistantReply(val text: String, val productIds: List<Int>)
 
 interface AiRepository {
     // One-off question (used later, e.g. for product summaries)
     suspend fun askGemini(prompt: String): Result<String>
 
-    // AI Shopping Assistant: sends the recent conversation so follow-up questions work
-    suspend fun chat(history: List<ChatTurn>): Result<String>
+    // AI Shopping Assistant: recent conversation + our product catalogue
+    suspend fun chat(history: List<ChatTurn>, catalogue: List<Product>): Result<AssistantReply>
 }
 
 class AiRepositoryImpl @Inject constructor(
@@ -27,8 +32,12 @@ class AiRepositoryImpl @Inject constructor(
 
     override suspend fun askGemini(prompt: String): Result<String> =
         generate(contents = listOf(userContent(prompt)), systemInstruction = null)
+            .map { it.replace("**", "").trim() }
 
-    override suspend fun chat(history: List<ChatTurn>): Result<String> {
+    override suspend fun chat(
+        history: List<ChatTurn>,
+        catalogue: List<Product>
+    ): Result<AssistantReply> {
         val contents = history
             .takeLast(MAX_HISTORY)          // only the last 10 messages, to keep requests fast
             .dropWhile { !it.fromUser }     // a conversation sent to Gemini must start with the user
@@ -38,7 +47,8 @@ class AiRepositoryImpl @Inject constructor(
                     role = if (turn.fromUser) "user" else "model"
                 )
             }
-        return generate(contents, systemInstruction = SHOPPING_ASSISTANT_INSTRUCTION)
+        return generate(contents, systemInstruction = buildInstruction(catalogue))
+            .map { raw -> parseAssistantReply(raw) }
     }
 
     // Shared code for every Gemini call: key check, request, error handling
@@ -62,7 +72,7 @@ class AiRepositoryImpl @Inject constructor(
             )
             val text = geminiService.generateContent(MODEL, apiKey, request).replyText()
             if (text != null) {
-                Result.success(cleanText(text))
+                Result.success(text)
             } else {
                 Result.failure(IllegalStateException("Gemini returned an empty reply."))
             }
@@ -76,8 +86,14 @@ class AiRepositoryImpl @Inject constructor(
     private fun userContent(text: String) =
         GeminiContent(parts = listOf(GeminiPart(text = text)), role = "user")
 
-    // Safety net: remove markdown bold markers if the model still sends them
-    private fun cleanText(text: String) = text.replace("**", "").trim()
+    // Instructions + our real catalogue, so Gemini recommends only ShopEase products
+    private fun buildInstruction(catalogue: List<Product>): String {
+        if (catalogue.isEmpty()) return SHOPPING_ASSISTANT_INSTRUCTION
+        val lines = catalogue.joinToString("\n") { p ->
+            "${p.id} | ${p.title} | ${p.brand} | ${p.category} | ₹${p.price.roundToInt()} | ${p.rating}"
+        }
+        return "$SHOPPING_ASSISTANT_INSTRUCTION\n\n$CATALOGUE_RULES\n$lines"
+    }
 
     companion object {
         // Stable, fast Gemini model (checked with the models list on 31/10/2026)
@@ -94,5 +110,31 @@ class AiRepositoryImpl @Inject constructor(
             If a question is not about shopping or products, politely say that you can
             only help with shopping.
         """.trimIndent()
+
+        private val CATALOGUE_RULES = """
+            Only recommend products from the ShopEase catalogue below. Never mention products,
+            brands, offers or prices that are not in the catalogue. If nothing fits, say so
+            briefly and suggest the closest products from the catalogue.
+            When you recommend products, end your answer with one extra line in exactly this
+            format: [[IDS: 12, 45]] (up to 4 product ids from the catalogue).
+            If you recommend no products, do not add this line.
+            Catalogue (id | name | brand | category | price in ₹ | rating):
+        """.trimIndent()
     }
+}
+
+private val IDS_REGEX = Regex("""\[\[IDS:\s*([\d,\s]*)\]\]""")
+
+// Splits Gemini's raw answer into the text to show and the recommended product ids.
+// Kept outside the class so it can be unit-tested easily.
+fun parseAssistantReply(raw: String): AssistantReply {
+    val ids = IDS_REGEX.find(raw)
+        ?.groupValues?.get(1)
+        ?.split(",")
+        ?.mapNotNull { it.trim().toIntOrNull() }
+        ?.distinct()
+        ?.take(4)
+        ?: emptyList()
+    val text = raw.replace(IDS_REGEX, "").replace("**", "").trim()
+    return AssistantReply(text = text, productIds = ids)
 }

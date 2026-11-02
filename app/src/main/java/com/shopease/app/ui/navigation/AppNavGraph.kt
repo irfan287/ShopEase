@@ -103,7 +103,12 @@ fun AppNavGraph(startDestination: String) {
         }
 
         composable(Screen.Assistant.route) {
-            AssistantScreen(onBackClick = { navController.popBackStack() })
+            AssistantScreen(
+                onBackClick = { navController.popBackStack() },
+                onProductClick = { productId ->
+                    navController.navigate(Screen.ProductDetail.createRoute(productId))
+                }
+            )
         }
 
         composable(Screen.Profile.route) {
