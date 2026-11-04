@@ -9,6 +9,11 @@ import com.shopease.app.data.remote.GeminiService
 import com.shopease.app.data.remote.GenerationConfig
 import com.shopease.app.data.remote.replyText
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -18,8 +23,11 @@ data class ChatTurn(val text: String, val fromUser: Boolean)
 // The assistant's answer: text to show + ids of the products it recommended
 data class AssistantReply(val text: String, val productIds: List<Int>)
 
+// Gemini answered, but with no usable text
+class EmptyAiReplyException : Exception("Gemini returned an empty reply.")
+
 interface AiRepository {
-    // One-off question (used later, e.g. for product summaries)
+    // One-off question (used for the AI product summary)
     suspend fun askGemini(prompt: String): Result<String>
 
     // AI Shopping Assistant: recent conversation + our product catalogue
@@ -51,7 +59,7 @@ class AiRepositoryImpl @Inject constructor(
             .map { raw -> parseAssistantReply(raw) }
     }
 
-    // Shared code for every Gemini call: key check, request, error handling
+    // Shared code for every Gemini call: key check, request, retry, error handling
     private suspend fun generate(
         contents: List<GeminiContent>,
         systemInstruction: String?
@@ -62,25 +70,44 @@ class AiRepositoryImpl @Inject constructor(
                 IllegalStateException("Gemini API key is missing. Add GEMINI_API_KEY to local.properties.")
             )
         }
-        return try {
-            val request = GeminiRequest(
-                contents = contents,
-                systemInstruction = systemInstruction?.let {
-                    GeminiContent(parts = listOf(GeminiPart(text = it)))
-                },
-                generationConfig = GenerationConfig(temperature = 0.4)
-            )
-            val text = geminiService.generateContent(MODEL, apiKey, request).replyText()
-            if (text != null) {
-                Result.success(text)
-            } else {
-                Result.failure(IllegalStateException("Gemini returned an empty reply."))
+        val request = GeminiRequest(
+            contents = contents,
+            systemInstruction = systemInstruction?.let {
+                GeminiContent(parts = listOf(GeminiPart(text = it)))
+            },
+            generationConfig = GenerationConfig(temperature = 0.4)
+        )
+
+        var lastError: Exception = IllegalStateException("Gemini request failed.")
+        for (model in MODELS) {
+            repeat(MAX_ATTEMPTS) { attempt ->
+                try {
+                    val text = geminiService.generateContent(model, apiKey, request).replyText()
+                    return if (text != null) Result.success(text) else Result.failure(EmptyAiReplyException())
+                } catch (e: CancellationException) {
+                    throw e // let coroutine cancellation work normally
+                } catch (e: Exception) {
+                    lastError = e
+                    // No internet, wrong key, too many requests: another try or model won't help
+                    if (!isRetryable(e)) return Result.failure(e)
+                    if (attempt < MAX_ATTEMPTS - 1) delay(RETRY_DELAY_MS)
+                }
             }
-        } catch (e: CancellationException) {
-            throw e // let coroutine cancellation work normally
-        } catch (e: Exception) {
-            Result.failure(e) // no internet, timeout, server error... never crash
+            // A slow answer: don't make the user wait for a second model too
+            if (lastError is SocketTimeoutException) return Result.failure(lastError)
+            // Server busy (5xx) on this model -> try the next one
         }
+        return Result.failure(lastError)
+    }
+
+    // Retry only problems that may fix themselves: a slow answer or a server error.
+    // No internet, a wrong key or "too many requests" won't be fixed by trying again at once.
+    private fun isRetryable(e: Exception): Boolean = when (e) {
+        is UnknownHostException -> false              // no internet
+        is SocketTimeoutException -> true             // slow answer
+        is HttpException -> e.code() >= 500           // Gemini server error (500, 503)
+        is IOException -> true                        // connection dropped
+        else -> false
     }
 
     private fun userContent(text: String) =
@@ -96,10 +123,12 @@ class AiRepositoryImpl @Inject constructor(
     }
 
     companion object {
-        // Stable, fast Gemini model (checked with the models list on 31/10/2026)
-        const val MODEL = "gemini-3.1-flash-lite"
+        // Main model first; if it is overloaded (HTTP 503), the backup model is tried
+        private val MODELS = listOf("gemini-3.1-flash-lite", "gemini-2.5-flash-lite")
 
         private const val MAX_HISTORY = 10
+        private const val MAX_ATTEMPTS = 2        // first try + one retry
+        private const val RETRY_DELAY_MS = 1_000L
 
         private val SHOPPING_ASSISTANT_INSTRUCTION = """
             You are ShopEase Assistant, a friendly shopping assistant inside the ShopEase

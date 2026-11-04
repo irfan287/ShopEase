@@ -67,7 +67,7 @@ object NetworkModule {
         // AI answers can be slow, so allow up to 60 seconds.
         val geminiClient = OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
             .protocols(listOf(Protocol.HTTP_1_1))
             .build()
         return Retrofit.Builder()
