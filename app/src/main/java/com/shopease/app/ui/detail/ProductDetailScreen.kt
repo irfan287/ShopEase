@@ -56,10 +56,12 @@ private val DiscountGreen = Color(0xFF2E7D32)
 fun ProductDetailScreen(
     onBackClick: () -> Unit,
     onAddToCartClick: () -> Unit,
+    onProductClick: (Int) -> Unit,
     viewModel: ProductDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val aiSummary by viewModel.aiSummary.collectAsStateWithLifecycle()
+    val similarProducts by viewModel.similarProducts.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -112,7 +114,9 @@ fun ProductDetailScreen(
                 is ProductDetailUiState.Success -> ProductDetailContent(
                     product = state.product,
                     aiSummary = aiSummary,
-                    onGenerateSummary = { viewModel.generateAiSummary(state.product) }
+                    onGenerateSummary = { viewModel.generateAiSummary(state.product) },
+                    similarProducts = similarProducts,
+                    onProductClick = onProductClick
                 )
             }
         }
@@ -123,7 +127,9 @@ fun ProductDetailScreen(
 private fun ProductDetailContent(
     product: Product,
     aiSummary: AiSummaryState,
-    onGenerateSummary: () -> Unit
+    onGenerateSummary: () -> Unit,
+    similarProducts: List<Product>,
+    onProductClick: (Int) -> Unit
 ) {
     val images = product.images.ifEmpty { listOf(product.thumbnail) }
     val pagerState = rememberPagerState(pageCount = { images.size })
@@ -222,6 +228,9 @@ private fun ProductDetailContent(
                 text = product.description,
                 style = MaterialTheme.typography.bodyMedium
             )
+            SpecificationsSection(product = product)
+            ReviewsSection(reviews = product.reviews)
+            SimilarProductsSection(products = similarProducts, onProductClick = onProductClick)
         }
     }
 }

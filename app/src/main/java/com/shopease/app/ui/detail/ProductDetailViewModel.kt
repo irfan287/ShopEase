@@ -41,6 +41,10 @@ class ProductDetailViewModel @Inject constructor(
     private val _aiSummary = MutableStateFlow<AiSummaryState>(AiSummaryState.Idle)
     val aiSummary: StateFlow<AiSummaryState> = _aiSummary.asStateFlow()
 
+    // Other products from the same category (empty if they can't be loaded)
+    private val _similarProducts = MutableStateFlow<List<Product>>(emptyList())
+    val similarProducts: StateFlow<List<Product>> = _similarProducts.asStateFlow()
+
     init {
         loadProduct()
     }
@@ -51,12 +55,25 @@ class ProductDetailViewModel @Inject constructor(
             repository.getProductById(productId)
                 .onSuccess { product ->
                     _uiState.value = ProductDetailUiState.Success(product)
+                    loadSimilarProducts(product)
                 }
                 .onFailure {
                     _uiState.value = ProductDetailUiState.Error(
                         "Could not load product details. Please check your internet connection."
                     )
                 }
+        }
+    }
+
+    // A failure here is not shown as an error: the section is simply hidden
+    private fun loadSimilarProducts(product: Product) {
+        viewModelScope.launch {
+            repository.getProductsByCategory(product.category).onSuccess { products ->
+                _similarProducts.value = products
+                    .filter { it.id != product.id }   // not the product we are looking at
+                    .sortedByDescending { it.rating }
+                    .take(MAX_SIMILAR)
+            }
         }
     }
 
@@ -100,6 +117,12 @@ class ProductDetailViewModel @Inject constructor(
         Price: ₹${product.price.roundToInt()} (MRP ₹${product.mrp.roundToInt()})
         Rating: ${product.rating} out of 5
         In stock: ${product.stock}
+        Warranty: ${product.warranty}
+        Return policy: ${product.returnPolicy}
         Description: ${product.description}
     """.trimIndent()
+
+    companion object {
+        private const val MAX_SIMILAR = 6
+    }
 }

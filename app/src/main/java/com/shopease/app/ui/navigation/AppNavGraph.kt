@@ -77,7 +77,8 @@ fun AppNavGraph(startDestination: String) {
         ) {
             ProductDetailScreen(
                 onBackClick = { navController.popBackStack() },
-                onAddToCartClick = { navController.navigate(Screen.Cart.route) }
+                onAddToCartClick = { navController.navigate(Screen.Cart.route) },
+                onProductClick = { id -> navController.navigate(Screen.ProductDetail.createRoute(id)) },
             )
         }
 
