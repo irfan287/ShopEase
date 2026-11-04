@@ -59,6 +59,7 @@ fun ProductDetailScreen(
     viewModel: ProductDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val aiSummary by viewModel.aiSummary.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -108,14 +109,22 @@ fun ProductDetailScreen(
                     onRetry = viewModel::loadProduct,
                     modifier = Modifier.align(Alignment.Center)
                 )
-                is ProductDetailUiState.Success -> ProductDetailContent(product = state.product)
+                is ProductDetailUiState.Success -> ProductDetailContent(
+                    product = state.product,
+                    aiSummary = aiSummary,
+                    onGenerateSummary = { viewModel.generateAiSummary(state.product) }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ProductDetailContent(product: Product) {
+private fun ProductDetailContent(
+    product: Product,
+    aiSummary: AiSummaryState,
+    onGenerateSummary: () -> Unit
+) {
     val images = product.images.ifEmpty { listOf(product.thumbnail) }
     val pagerState = rememberPagerState(pageCount = { images.size })
 
@@ -201,6 +210,8 @@ private fun ProductDetailContent(product: Product) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (product.stock > 0) DiscountGreen else MaterialTheme.colorScheme.error
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            AiSummaryCard(state = aiSummary, onGenerateClick = onGenerateSummary)
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
             Text(
                 text = "Description",

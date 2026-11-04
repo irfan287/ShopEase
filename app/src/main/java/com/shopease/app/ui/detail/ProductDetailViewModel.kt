@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shopease.app.data.model.Product
+import com.shopease.app.data.repository.AiRepository
 import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,19 +12,34 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
+import java.net.SocketTimeoutException
 import javax.inject.Inject
+import kotlin.math.roundToInt
+
+// State of the "AI summary" card on Product Detail
+sealed interface AiSummaryState {
+    data object Idle : AiSummaryState                       // button not tapped yet
+    data object Loading : AiSummaryState                    // waiting for Gemini
+    data class Ready(val text: String) : AiSummaryState     // summary received
+    data class Error(val message: String) : AiSummaryState  // failed, can try again
+}
 
 @HiltViewModel
 class ProductDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: ProductRepository,
-    private val cartRepository: CartRepository
+    private val cartRepository: CartRepository,
+    private val aiRepository: AiRepository
 ) : ViewModel() {
 
     private val productId: Int = checkNotNull(savedStateHandle["productId"])
 
     private val _uiState = MutableStateFlow<ProductDetailUiState>(ProductDetailUiState.Loading)
     val uiState: StateFlow<ProductDetailUiState> = _uiState.asStateFlow()
+
+    private val _aiSummary = MutableStateFlow<AiSummaryState>(AiSummaryState.Idle)
+    val aiSummary: StateFlow<AiSummaryState> = _aiSummary.asStateFlow()
 
     init {
         loadProduct()
@@ -49,4 +65,41 @@ class ProductDetailViewModel @Inject constructor(
             cartRepository.addToCart(product)
         }
     }
+
+    // Called only when the user taps the button, so Gemini is not used on every product view
+    fun generateAiSummary(product: Product) {
+        if (_aiSummary.value is AiSummaryState.Loading) return
+        _aiSummary.value = AiSummaryState.Loading
+        viewModelScope.launch {
+            _aiSummary.value = aiRepository.askGemini(buildSummaryPrompt(product)).fold(
+                onSuccess = { text -> AiSummaryState.Ready(text) },
+                onFailure = { error ->
+                    AiSummaryState.Error(
+                        when (error) {
+                            is SocketTimeoutException -> "The AI is taking too long to respond. Please try again."
+                            is IOException -> "No internet connection. Please try again."
+                            else -> "AI summary is unavailable right now. Please try again later."
+                        }
+                    )
+                }
+            )
+        }
+    }
+
+    private fun buildSummaryPrompt(product: Product): String = """
+        You are a shopping assistant in an Indian online shopping app.
+        Write a short summary of this product for a buyer, using only the details below.
+        Answer in plain text, no markdown, exactly 3 lines:
+        Best for: <who should buy it, one short phrase>
+        Pros: <two short points>
+        Keep in mind: <one short point>
+ 
+        Product: ${product.title}
+        Brand: ${product.brand}
+        Category: ${product.category}
+        Price: ₹${product.price.roundToInt()} (MRP ₹${product.mrp.roundToInt()})
+        Rating: ${product.rating} out of 5
+        In stock: ${product.stock}
+        Description: ${product.description}
+    """.trimIndent()
 }
