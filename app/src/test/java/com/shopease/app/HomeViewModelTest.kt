@@ -6,6 +6,8 @@ import com.shopease.app.data.repository.ProductRepository
 import com.shopease.app.ui.home.HomeUiState
 import com.shopease.app.ui.home.HomeViewModel
 import com.shopease.app.ui.home.SortOption
+import com.shopease.app.data.repository.WishlistRepository
+import io.mockk.coVerify
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -27,6 +29,8 @@ class HomeViewModelTest {
     private val productRepository: ProductRepository = mockk()
     private val cartRepository: CartRepository = mockk()
 
+    private val wishlistRepository: WishlistRepository = mockk(relaxed = true)
+
     private val products = listOf(
         product(id = 1, title = "Essence Mascara", category = "beauty", brand = "Essence", price = 500.0, rating = 4.0),
         product(id = 2, title = "iPhone 13 Pro", category = "smartphones", brand = "Apple", price = 80000.0, rating = 4.8),
@@ -36,9 +40,10 @@ class HomeViewModelTest {
     @Before
     fun setUp() {
         every { cartRepository.cartItems } returns flowOf(emptyList())
+        every { wishlistRepository.wishlistIds } returns flowOf(emptySet())
     }
 
-    private fun createViewModel() = HomeViewModel(productRepository, cartRepository)
+    private fun createViewModel() = HomeViewModel(productRepository, cartRepository, wishlistRepository)
 
     @Test
     fun `products load into success state with featured categories first`() = runTest {
@@ -107,6 +112,16 @@ class HomeViewModelTest {
 
         val state = viewModel.uiState.value as HomeUiState.Success
         assertEquals(listOf("iPhone 13 Pro", "MacBook Pro", "Essence Mascara"), state.products.map { it.title })
+    }
+
+    @Test
+    fun `tapping the heart toggles the product in the wishlist`() = runTest {
+        coEvery { productRepository.getProducts() } returns Result.success(products)
+        val viewModel = createViewModel()
+
+        viewModel.toggleWishlist(products[1])
+
+        coVerify { wishlistRepository.toggle(products[1]) }
     }
 
     private fun product(

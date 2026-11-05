@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shopease.app.data.model.Product
 import com.shopease.app.ui.components.ErrorContent
 import com.shopease.app.ui.components.ProductCard
@@ -74,6 +75,7 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cartCount by viewModel.cartCount.collectAsStateWithLifecycle()
+    val wishlistIds by viewModel.wishlistIds.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -122,7 +124,9 @@ fun HomeScreen(
                     onSearchQueryChange = viewModel::onSearchQueryChange,
                     onCategorySelected = viewModel::onCategorySelected,
                     onSortSelected = viewModel::onSortSelected,
-                    onProductClick = onProductClick
+                    onProductClick = onProductClick,
+                    wishlistIds = wishlistIds,
+                    onWishlistClick = viewModel::toggleWishlist,
                 )
             }
         }
@@ -135,7 +139,9 @@ private fun HomeContent(
     onSearchQueryChange: (String) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onSortSelected: (SortOption) -> Unit,
-    onProductClick: (Int) -> Unit
+    onProductClick: (Int) -> Unit,
+    wishlistIds: Set<Int>,
+    onWishlistClick: (Product) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val gridState = rememberLazyGridState()
@@ -230,8 +236,10 @@ private fun HomeContent(
             ProductGrid(
                 products = state.products,
                 gridState = gridState,
-                onProductClick = onProductClick
-            )
+                onProductClick = onProductClick,
+                wishlistIds = wishlistIds,
+                onWishlistClick = onWishlistClick,
+                )
         }
     }
 }
@@ -278,7 +286,9 @@ private fun SortButton(
 private fun ProductGrid(
     products: List<Product>,
     gridState: LazyGridState,
-    onProductClick: (Int) -> Unit
+    wishlistIds: Set<Int>,
+    onProductClick: (Int) -> Unit,
+    onWishlistClick: (Product) -> Unit
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -291,8 +301,11 @@ private fun ProductGrid(
         items(products, key = { it.id }) { product ->
             ProductCard(
                 product = product,
-                onClick = { onProductClick(product.id) }
+                onClick = { onProductClick(product.id) },
+                isWishlisted = product.id in wishlistIds,
+                onWishlistClick = { onWishlistClick(product) }
             )
         }
     }
 }
+

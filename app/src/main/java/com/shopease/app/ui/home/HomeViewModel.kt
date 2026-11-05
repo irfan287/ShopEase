@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.shopease.app.data.model.Product
 import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.ProductRepository
+import com.shopease.app.data.repository.WishlistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: ProductRepository,
-    cartRepository: CartRepository
+    cartRepository: CartRepository,
+    private val wishlistRepository: WishlistRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -33,6 +35,17 @@ class HomeViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = 0
         )
+    // Ids of products in the logged-in user's wishlist, to fill the hearts on the cards
+    val wishlistIds: StateFlow<Set<Int>> = wishlistRepository.wishlistIds
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptySet()
+        )
+
+    fun toggleWishlist(product: Product) {
+        viewModelScope.launch { wishlistRepository.toggle(product) }
+    }
 
     private var allProducts: List<Product> = emptyList()
     private var categories: List<String> = emptyList()
