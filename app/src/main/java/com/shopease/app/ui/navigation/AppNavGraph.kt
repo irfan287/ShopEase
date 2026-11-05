@@ -18,6 +18,7 @@ import com.shopease.app.ui.orders.OrdersScreen
 import com.shopease.app.ui.profile.AccountDetailsScreen
 import com.shopease.app.ui.profile.ProfileScreen
 import com.shopease.app.ui.signup.SignUpScreen
+import com.shopease.app.ui.wishlist.WishlistScreen
 
 @Composable
 fun AppNavGraph(startDestination: String) {
@@ -117,6 +118,7 @@ fun AppNavGraph(startDestination: String) {
                 onBackClick = { navController.popBackStack() },
                 onAccountDetailsClick = { navController.navigate(Screen.AccountDetails.route) },
                 onOrderHistoryClick = { navController.navigate(Screen.Orders.route) },
+                onWishlistClick = { navController.navigate(Screen.Wishlist.route) },
                 onLoggedOut = {
                     navController.navigate(Screen.Login.route) {
                         // Clear the whole back stack so Back cannot return to Home
@@ -128,6 +130,14 @@ fun AppNavGraph(startDestination: String) {
 
         composable(Screen.AccountDetails.route) {
             AccountDetailsScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Screen.Wishlist.route) {
+            WishlistScreen(
+                onBackClick = { navController.popBackStack() },
+                onProductClick = { id ->
+                    navController.navigate(Screen.ProductDetail.createRoute(id))
+                }
+            )
         }
     }
 }

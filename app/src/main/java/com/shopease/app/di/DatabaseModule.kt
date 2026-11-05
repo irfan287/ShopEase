@@ -6,6 +6,7 @@ import com.shopease.app.data.local.AppDatabase
 import com.shopease.app.data.local.CartDao
 import com.shopease.app.data.local.OrderDao
 import com.shopease.app.data.local.UserDao
+import com.shopease.app.data.local.WishlistDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -34,4 +35,7 @@ object DatabaseModule {
 
     @Provides
     fun provideOrderDao(database: AppDatabase): OrderDao = database.orderDao()
+
+    @Provides
+    fun provideWishlistDao(database: AppDatabase): WishlistDao = database.wishlistDao()
 }

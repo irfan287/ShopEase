@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -62,6 +65,7 @@ fun ProductDetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val aiSummary by viewModel.aiSummary.collectAsStateWithLifecycle()
     val similarProducts by viewModel.similarProducts.collectAsStateWithLifecycle()
+    val isInWishlist by viewModel.isInWishlist.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -71,7 +75,19 @@ fun ProductDetailScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
+                },
+            actions = {
+                val state = uiState
+                if (state is ProductDetailUiState.Success) {
+                    IconButton(onClick = { viewModel.toggleWishlist(state.product) }) {
+                        Icon(
+                            imageVector = if (isInWishlist) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = if (isInWishlist) "Remove from wishlist" else "Add to wishlist",
+                            tint = if (isInWishlist) Color(0xFFE53935) else LocalContentColor.current
+                        )
+                    }
                 }
+            }
             )
         },
         bottomBar = {

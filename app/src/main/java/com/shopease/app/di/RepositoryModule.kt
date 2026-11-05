@@ -15,6 +15,8 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.shopease.app.data.repository.WishlistRepository
+import com.shopease.app.data.repository.WishlistRepositoryImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -39,5 +41,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAiRepository(impl: AiRepositoryImpl): AiRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWishlistRepository(impl: WishlistRepositoryImpl): WishlistRepository
 
 }

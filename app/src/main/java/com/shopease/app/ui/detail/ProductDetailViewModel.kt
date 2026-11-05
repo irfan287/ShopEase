@@ -16,6 +16,10 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import com.shopease.app.data.repository.WishlistRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 // State of the "AI summary" card on Product Detail
 sealed interface AiSummaryState {
@@ -30,7 +34,8 @@ class ProductDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: ProductRepository,
     private val cartRepository: CartRepository,
-    private val aiRepository: AiRepository
+    private val aiRepository: AiRepository,
+    private val wishlistRepository: WishlistRepository
 ) : ViewModel() {
 
     private val productId: Int = checkNotNull(savedStateHandle["productId"])
@@ -44,6 +49,11 @@ class ProductDetailViewModel @Inject constructor(
     // Other products from the same category (empty if they can't be loaded)
     private val _similarProducts = MutableStateFlow<List<Product>>(emptyList())
     val similarProducts: StateFlow<List<Product>> = _similarProducts.asStateFlow()
+
+    // true when this product is in the logged-in user's wishlist (heart filled)
+    val isInWishlist: StateFlow<Boolean> = wishlistRepository.wishlistIds
+        .map { ids -> productId in ids }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     init {
         loadProduct()
@@ -81,6 +91,10 @@ class ProductDetailViewModel @Inject constructor(
         viewModelScope.launch {
             cartRepository.addToCart(product)
         }
+    }
+
+    fun toggleWishlist(product: Product) {
+        viewModelScope.launch { wishlistRepository.toggle(product) }
     }
 
     // Called only when the user taps the button, so Gemini is not used on every product view

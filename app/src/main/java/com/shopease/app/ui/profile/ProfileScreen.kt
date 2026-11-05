@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Receipt
@@ -56,6 +57,7 @@ fun ProfileScreen(
     onBackClick: () -> Unit,
     onAccountDetailsClick: () -> Unit,
     onOrderHistoryClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
@@ -115,6 +117,13 @@ fun ProfileScreen(
                     title = "Address",
                     subtitle = "Coming soon",
                     enabled = false
+                )
+                HorizontalDivider()
+                ProfileOption(
+                    icon = Icons.Filled.FavoriteBorder,
+                    title = "My Wishlist",
+                    subtitle = "Products you saved for later",
+                    onClick = onWishlistClick
                 )
                 HorizontalDivider()
                 ProfileOption(
