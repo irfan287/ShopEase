@@ -8,6 +8,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.shopease.app.ui.address.AddressFormScreen
+import com.shopease.app.ui.address.AddressListScreen
 import com.shopease.app.ui.assistant.AssistantScreen
 import com.shopease.app.ui.cart.CartScreen
 import com.shopease.app.ui.detail.ProductDetailScreen
@@ -119,6 +121,7 @@ fun AppNavGraph(startDestination: String) {
                 onAccountDetailsClick = { navController.navigate(Screen.AccountDetails.route) },
                 onOrderHistoryClick = { navController.navigate(Screen.Orders.route) },
                 onWishlistClick = { navController.navigate(Screen.Wishlist.route) },
+                onAddressesClick = { navController.navigate(Screen.Addresses.route) },
                 onLoggedOut = {
                     navController.navigate(Screen.Login.route) {
                         // Clear the whole back stack so Back cannot return to Home
@@ -137,6 +140,23 @@ fun AppNavGraph(startDestination: String) {
                 onProductClick = { id ->
                     navController.navigate(Screen.ProductDetail.createRoute(id))
                 }
+            )
+        }
+        composable(Screen.Addresses.route) {
+            AddressListScreen(
+                onBackClick = { navController.popBackStack() },
+                onAddClick = { navController.navigate(Screen.AddressForm.createRoute()) },
+                onEditClick = { id -> navController.navigate(Screen.AddressForm.createRoute(id)) }
+            )
+        }
+
+        composable(
+            route = Screen.AddressForm.route,
+            arguments = listOf(navArgument("addressId") { type = NavType.IntType })
+        ) {
+            AddressFormScreen(
+                onBackClick = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
             )
         }
     }

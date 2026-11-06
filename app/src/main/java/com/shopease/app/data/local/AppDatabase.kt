@@ -9,9 +9,10 @@ import androidx.room.TypeConverters
         CartItemEntity::class,
         UserEntity::class,
         OrderEntity::class,
-        WishlistEntity::class
+        WishlistEntity::class,
+        AddressEntity::class
     ],
-    version = 4, // 3 -> 4: wishlist table added
+    version = 5, // 4 -> 5: addresses table added
     exportSchema = false
 )
 @TypeConverters(OrderItemsConverter::class)
@@ -20,4 +21,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun orderDao(): OrderDao
     abstract fun wishlistDao(): WishlistDao
+
+    abstract fun addressDao(): AddressDao
+
 }

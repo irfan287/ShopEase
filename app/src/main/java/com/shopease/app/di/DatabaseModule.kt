@@ -2,6 +2,7 @@ package com.shopease.app.di
 
 import android.content.Context
 import androidx.room.Room
+import com.shopease.app.data.local.AddressDao
 import com.shopease.app.data.local.AppDatabase
 import com.shopease.app.data.local.CartDao
 import com.shopease.app.data.local.OrderDao
@@ -38,4 +39,8 @@ object DatabaseModule {
 
     @Provides
     fun provideWishlistDao(database: AppDatabase): WishlistDao = database.wishlistDao()
+
+    @Provides
+    fun provideAddressDao(database: AppDatabase): AddressDao = database.addressDao()
+
 }

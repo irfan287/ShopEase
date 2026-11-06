@@ -58,6 +58,7 @@ fun ProfileScreen(
     onAccountDetailsClick: () -> Unit,
     onOrderHistoryClick: () -> Unit,
     onWishlistClick: () -> Unit,
+    onAddressesClick: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel()
 ) {
@@ -114,9 +115,9 @@ fun ProfileScreen(
                 HorizontalDivider()
                 ProfileOption(
                     icon = Icons.Filled.LocationOn,
-                    title = "Address",
-                    subtitle = "Coming soon",
-                    enabled = false
+                    title = "My Addresses",
+                    subtitle = "Add and manage delivery addresses",
+                    onClick = onAddressesClick
                 )
                 HorizontalDivider()
                 ProfileOption(
