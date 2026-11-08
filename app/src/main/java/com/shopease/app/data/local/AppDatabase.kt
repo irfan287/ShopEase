@@ -12,7 +12,7 @@ import androidx.room.TypeConverters
         WishlistEntity::class,
         AddressEntity::class
     ],
-    version = 5, // 4 -> 5: addresses table added
+    version = 6, // 5 -> 6: checkout details in orders
     exportSchema = false
 )
 @TypeConverters(OrderItemsConverter::class)

@@ -175,12 +175,27 @@ private fun OrderCard(order: Order, status: OrderStatus) {
                 }
                 HorizontalDivider()
                 AmountRow(label = "Subtotal", value = formatInr(order.subtotal))
+                if (order.discount > 0) {
+                    AmountRow(
+                        label = "Coupon discount (${order.couponCode})",
+                        value = "− ${formatInr(order.discount)}"
+                    )
+                }
                 AmountRow(label = "GST (18%)", value = formatInr(order.gst))
                 AmountRow(
                     label = "Shipping",
                     value = if (order.shipping == 0.0) "FREE" else formatInr(order.shipping)
                 )
                 AmountRow(label = "Total paid", value = formatInr(order.total), bold = true)
+                // Checkout details (older orders don't have them)
+                if (order.deliveryAddress.isNotBlank()) {
+                    HorizontalDivider()
+                    OrderDetailText(title = "Deliver to", text = order.deliveryAddress)
+                    if (order.billingAddress != order.deliveryAddress) {
+                        OrderDetailText(title = "Billing address", text = order.billingAddress)
+                    }
+                    OrderDetailText(title = "Payment", text = "${order.paymentMethod} (simulated)")
+                }
             }
         }
     }
@@ -256,6 +271,18 @@ private fun EmptyOrders(
         Button(onClick = onStartShopping) {
             Text(text = "Start shopping")
         }
+    }
+}
+
+@Composable
+private fun OrderDetailText(title: String, text: String) {
+    Column(modifier = Modifier.padding(top = 4.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

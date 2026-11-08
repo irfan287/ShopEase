@@ -17,5 +17,7 @@ sealed class Screen(val route: String) {
     data object Addresses : Screen("addresses")
     data object AddressForm : Screen("address_form/{addressId}") {
         fun createRoute(addressId: Int = 0) = "address_form/$addressId"   // 0 = new address
+
     }
+    data object Checkout : Screen("checkout")
 }

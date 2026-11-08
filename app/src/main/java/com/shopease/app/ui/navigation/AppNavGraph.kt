@@ -12,6 +12,7 @@ import com.shopease.app.ui.address.AddressFormScreen
 import com.shopease.app.ui.address.AddressListScreen
 import com.shopease.app.ui.assistant.AssistantScreen
 import com.shopease.app.ui.cart.CartScreen
+import com.shopease.app.ui.checkout.CheckoutScreen
 import com.shopease.app.ui.detail.ProductDetailScreen
 import com.shopease.app.ui.home.HomeScreen
 import com.shopease.app.ui.login.LoginScreen
@@ -88,12 +89,7 @@ fun AppNavGraph(startDestination: String) {
         composable(Screen.Cart.route) {
             CartScreen(
                 onBackClick = { navController.popBackStack() },
-                onOrderPlaced = {
-                    navController.navigate(Screen.Orders.route) {
-                        // Remove the cart from the back stack, so Back from Orders goes Home
-                        popUpTo(Screen.Home.route)
-                    }
-                }
+                onCheckoutClick = { navController.navigate(Screen.Checkout.route) },
             )
         }
 
@@ -157,6 +153,18 @@ fun AppNavGraph(startDestination: String) {
             AddressFormScreen(
                 onBackClick = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() }
+            )
+        }
+        composable(Screen.Checkout.route) {
+            CheckoutScreen(
+                onBackClick = { navController.popBackStack() },
+                onAddAddressClick = { navController.navigate(Screen.AddressForm.createRoute()) },
+                onOrderPlaced = {
+                    navController.navigate(Screen.Orders.route) {
+                        // Cart and Checkout leave the back stack: Back from My Orders goes Home
+                        popUpTo(Screen.Cart.route) { inclusive = true }
+                    }
+                }
             )
         }
     }

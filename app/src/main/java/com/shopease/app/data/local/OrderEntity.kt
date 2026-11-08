@@ -20,7 +20,12 @@ data class OrderEntity(
     val gst: Double,
     val shipping: Double,
     val total: Double,
-    val placedAt: Long
+    val placedAt: Long,
+    val discount: Double = 0.0,
+    val couponCode: String? = null,
+    val deliveryAddress: String = "",
+    val billingAddress: String = "",
+    val paymentMethod: String = ""
 )
 
 fun OrderEntity.toOrder(): Order = Order(
@@ -31,7 +36,12 @@ fun OrderEntity.toOrder(): Order = Order(
     gst = gst,
     shipping = shipping,
     total = total,
-    placedAt = placedAt
+    placedAt = placedAt,
+    discount = discount,
+    couponCode = couponCode,
+    deliveryAddress = deliveryAddress,
+    billingAddress = billingAddress,
+    paymentMethod = paymentMethod
 )
 
 // Room stores only simple types, so the item list is saved as a JSON string.

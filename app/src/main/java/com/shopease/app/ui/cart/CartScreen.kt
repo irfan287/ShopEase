@@ -67,18 +67,11 @@ private val SavingsGreen = Color(0xFF2E7D32)
 @Composable
 fun CartScreen(
     onBackClick: () -> Unit,
-    onOrderPlaced: () -> Unit,
+    onCheckoutClick: () -> Unit,
     viewModel: CartViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var showOrderSummary by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        viewModel.orderPlaced.collect {
-            showOrderSummary = false
-            onOrderPlaced()
-        }
-    }
 
     Scaffold(
         topBar = {
@@ -95,7 +88,7 @@ fun CartScreen(
             if (uiState.items.isNotEmpty()) {
                 CartSummaryBar(
                     summary = uiState.summary,
-                    onCheckoutClick = { showOrderSummary = true }
+                    onCheckoutClick = { onCheckoutClick() }
                 )
             }
         }
@@ -129,19 +122,6 @@ fun CartScreen(
                 }
             }
         }
-    }
-
-    if (showOrderSummary && uiState.items.isNotEmpty()) {
-        OrderSummaryDialog(
-            summary = uiState.summary,
-            isPlacingOrder = uiState.isPlacingOrder,
-            errorMessage = uiState.orderError,
-            onConfirm = viewModel::placeOrder,
-            onDismiss = {
-                showOrderSummary = false
-                viewModel.clearOrderError()
-            }
-        )
     }
 }
 
@@ -286,49 +266,6 @@ private fun CartSummaryBar(
             }
         }
     }
-}
-
-@Composable
-private fun OrderSummaryDialog(
-    summary: CartSummary,
-    isPlacingOrder: Boolean,
-    errorMessage: String?,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = { if (!isPlacingOrder) onDismiss() },
-        title = { Text(text = "Order summary") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                PriceBreakdown(summary = summary)
-                if (errorMessage != null) {
-                    Text(
-                        text = errorMessage,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(onClick = onConfirm, enabled = !isPlacingOrder) {
-                if (isPlacingOrder) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text(text = "Place order")
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isPlacingOrder) {
-                Text(text = "Cancel")
-            }
-        }
-    )
 }
 
 @Composable

@@ -16,7 +16,13 @@ data class Order(
     val gst: Double,
     val shipping: Double,
     val total: Double,
-    val placedAt: Long
+    val placedAt: Long,
+    // Checkout details (empty for older orders)
+    val discount: Double = 0.0,
+    val couponCode: String? = null,
+    val deliveryAddress: String = "",
+    val billingAddress: String = "",
+    val paymentMethod: String = ""
 )
 
 enum class OrderStatus(val label: String) {
