@@ -19,6 +19,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
+import com.shopease.app.data.repository.OrderRepository
 
 class HomeViewModelTest {
 
@@ -31,6 +32,9 @@ class HomeViewModelTest {
 
     private val wishlistRepository: WishlistRepository = mockk(relaxed = true)
 
+    private val orderRepository: OrderRepository = mockk()
+
+
     private val products = listOf(
         product(id = 1, title = "Essence Mascara", category = "beauty", brand = "Essence", price = 500.0, rating = 4.0),
         product(id = 2, title = "iPhone 13 Pro", category = "smartphones", brand = "Apple", price = 80000.0, rating = 4.8),
@@ -41,9 +45,10 @@ class HomeViewModelTest {
     fun setUp() {
         every { cartRepository.cartItems } returns flowOf(emptyList())
         every { wishlistRepository.wishlistIds } returns flowOf(emptySet())
+        every { orderRepository.orders } returns flowOf(emptyList())
     }
 
-    private fun createViewModel() = HomeViewModel(productRepository, cartRepository, wishlistRepository)
+    private fun createViewModel() = HomeViewModel(productRepository, cartRepository, wishlistRepository, orderRepository)
 
     @Test
     fun `products load into success state with featured categories first`() = runTest {

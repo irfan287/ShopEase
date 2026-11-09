@@ -19,6 +19,8 @@ import com.shopease.app.data.repository.WishlistRepository
 import com.shopease.app.data.repository.WishlistRepositoryImpl
 import com.shopease.app.data.repository.AddressRepository
 import com.shopease.app.data.repository.AddressRepositoryImpl
+import com.shopease.app.data.repository.ChatRepository
+import com.shopease.app.data.repository.ChatRepositoryImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -51,5 +53,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAddressRepository(impl: AddressRepositoryImpl): AddressRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindChatRepository(impl: ChatRepositoryImpl): ChatRepository
 
 }

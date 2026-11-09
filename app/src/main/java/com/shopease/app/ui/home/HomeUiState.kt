@@ -10,7 +10,8 @@ sealed interface HomeUiState {
         val categories: List<String>,
         val selectedCategory: String?,
         val searchQuery: String,
-        val sortOption: SortOption
+        val sortOption: SortOption,
+        val recommended: List<Product> = emptyList()
     ) : HomeUiState
 
     data class Error(val message: String) : HomeUiState

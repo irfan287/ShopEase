@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -53,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -239,6 +241,10 @@ private fun HomeContent(
                 onProductClick = onProductClick,
                 wishlistIds = wishlistIds,
                 onWishlistClick = onWishlistClick,
+                // Banners and recommendations only when no search or filter is active
+                showHeader = state.selectedCategory == null && state.searchQuery.isBlank(),
+                recommended = state.recommended,
+                onBannerClick = onCategorySelected,
                 )
         }
     }
@@ -288,7 +294,10 @@ private fun ProductGrid(
     gridState: LazyGridState,
     wishlistIds: Set<Int>,
     onProductClick: (Int) -> Unit,
-    onWishlistClick: (Product) -> Unit
+    onWishlistClick: (Product) -> Unit,
+    showHeader: Boolean,
+    recommended: List<Product>,
+    onBannerClick: (String) -> Unit
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -298,6 +307,29 @@ private fun ProductGrid(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize()
     ) {
+        if (showHeader) {
+            // Full-width rows at the top of the grid; they scroll away with the products
+            item(key = "banners", span = { GridItemSpan(maxLineSpan) }) {
+                PromoBannerPager(onBannerClick = onBannerClick)
+            }
+            if (recommended.isNotEmpty()) {
+                item(key = "recommended", span = { GridItemSpan(maxLineSpan) }) {
+                    RecommendedSection(
+                        products = recommended,
+                        wishlistIds = wishlistIds,
+                        onProductClick = onProductClick,
+                        onWishlistClick = onWishlistClick
+                    )
+                }
+            }
+            item(key = "all_products_title", span = { GridItemSpan(maxLineSpan) }) {
+                Text(
+                    text = "All products",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
         items(products, key = { it.id }) { product ->
             ProductCard(
                 product = product,
@@ -308,4 +340,5 @@ private fun ProductGrid(
         }
     }
 }
+
 

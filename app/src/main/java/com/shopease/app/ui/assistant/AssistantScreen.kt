@@ -24,6 +24,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopease.app.ui.components.ProductCard
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 private val SUGGESTIONS = listOf(
     "Suggest a phone under ₹20,000",
@@ -40,6 +44,7 @@ fun AssistantScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    var showClearDialog by remember { mutableStateOf(false) }
 
     // Scroll to the newest bubble when a message arrives or the assistant starts thinking
     LaunchedEffect(uiState.messages.size, uiState.isThinking) {
@@ -55,8 +60,31 @@ fun AssistantScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
+                },
+                actions = {
+                    if (uiState.messages.isNotEmpty()) {
+                        IconButton(onClick = { showClearDialog = true }) {
+                            Icon(Icons.Filled.DeleteOutline, contentDescription = "Clear chat")
+                        }
+                    }
                 }
             )
+            if (showClearDialog) {
+                AlertDialog(
+                    onDismissRequest = { showClearDialog = false },
+                    title = { Text("Clear chat?") },
+                    text = { Text("Your conversation with the assistant will be deleted.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            viewModel.clearChat()
+                            showClearDialog = false
+                        }) { Text("Clear", color = MaterialTheme.colorScheme.error) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
+                    }
+                )
+            }
         },
         bottomBar = {
             ChatInputBar(

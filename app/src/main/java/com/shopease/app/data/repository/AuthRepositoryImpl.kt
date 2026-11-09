@@ -11,15 +11,18 @@ import com.shopease.app.data.remote.LoginRequest
 import com.shopease.app.data.remote.ProductApiService
 import com.shopease.app.data.remote.toUser
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import retrofit2.HttpException
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
+import com.shopease.app.data.local.ChatDao
 
 class AuthRepositoryImpl @Inject constructor(
     private val api: ProductApiService,
     private val userDao: UserDao,
     private val cartDao: CartDao,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val chatDao: ChatDao
 ) : AuthRepository {
 
     override val currentUser: Flow<User?> = sessionManager.currentUser
@@ -34,6 +37,7 @@ class AuthRepositoryImpl @Inject constructor(
         }
         result.onSuccess { user -> sessionManager.saveUser(user) }
         return result
+
     }
 
     private suspend fun loginWithLocalAccount(email: String, password: String): Result<User> {
@@ -89,5 +93,23 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun logout() {
         sessionManager.clear()
         cartDao.clear()
+        chatDao.clearAll() // AI chat history is private to the user, so it goes on logout
+    }
+    override suspend fun updateFullName(fullName: String): Result<Unit> {
+        val user = sessionManager.currentUser.first()
+            ?: return Result.failure(IllegalStateException("Not logged in."))
+        if (!user.isLocalAccount) {
+            return Result.failure(IllegalStateException("Demo accounts can't be edited."))
+        }
+        return try {
+            val name = fullName.trim()
+            userDao.updateFullName(user.email, name)       // Room: permanent
+            sessionManager.saveUser(user.copy(fullName = name)) // DataStore: every screen updates
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }

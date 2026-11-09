@@ -10,9 +10,10 @@ import androidx.room.TypeConverters
         UserEntity::class,
         OrderEntity::class,
         WishlistEntity::class,
-        AddressEntity::class
+        AddressEntity::class,
+        ChatMessageEntity::class
     ],
-    version = 6, // 5 -> 6: checkout details in orders
+    version = 7, // 6 -> 7: AI chat history
     exportSchema = false
 )
 @TypeConverters(OrderItemsConverter::class)
@@ -21,7 +22,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun orderDao(): OrderDao
     abstract fun wishlistDao(): WishlistDao
-
     abstract fun addressDao(): AddressDao
-
+    abstract fun chatDao(): ChatDao
 }

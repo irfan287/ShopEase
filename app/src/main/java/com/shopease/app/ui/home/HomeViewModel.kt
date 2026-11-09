@@ -16,12 +16,16 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.shopease.app.data.model.ProductRecommender
+import com.shopease.app.data.repository.OrderRepository
+import kotlinx.coroutines.flow.combine
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: ProductRepository,
     cartRepository: CartRepository,
-    private val wishlistRepository: WishlistRepository
+    private val wishlistRepository: WishlistRepository,
+    orderRepository: OrderRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -53,8 +57,23 @@ class HomeViewModel @Inject constructor(
     private var selectedCategory: String? = null
     private var sortOption: SortOption = SortOption.RELEVANCE
 
+    // Products the user saved, added to cart or bought, used for recommendations
+    private var interestIds: Set<Int> = emptySet()
+
     init {
         loadProducts()
+        viewModelScope.launch {
+            combine(
+                wishlistRepository.wishlistIds,
+                cartRepository.cartItems,
+                orderRepository.orders
+            ) { wishlist, cart, orders ->
+                wishlist + cart.map { it.productId } + orders.flatMap { order -> order.items.map { it.productId } }
+            }.collect { ids ->
+                interestIds = ids
+                if (allProducts.isNotEmpty()) applyFilters() // refresh recommendations
+            }
+        }
     }
 
     fun loadProducts() {
@@ -107,7 +126,8 @@ class HomeViewModel @Inject constructor(
             categories = categories,
             selectedCategory = selectedCategory,
             searchQuery = searchQuery,
-            sortOption = sortOption
+            sortOption = sortOption,
+            recommended = ProductRecommender.recommend(allProducts, interestIds)
         )
     }
 

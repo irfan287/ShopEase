@@ -14,6 +14,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.shopease.app.data.local.ChatDao
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -42,5 +43,8 @@ object DatabaseModule {
 
     @Provides
     fun provideAddressDao(database: AppDatabase): AddressDao = database.addressDao()
+
+    @Provides
+    fun provideChatDao(database: AppDatabase): ChatDao = database.chatDao()
 
 }

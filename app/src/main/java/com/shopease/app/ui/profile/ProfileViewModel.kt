@@ -13,6 +13,17 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+// State of the "edit name" form on Account details
+data class EditNameState(
+    val isEditing: Boolean = false,
+    val name: String = "",
+    val error: String? = null,
+    val isSaving: Boolean = false
+)
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -39,6 +50,45 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             authRepository.logout() // clears the session and the cart
             _loggedOut.emit(Unit)
+        }
+    }
+    private val _editState = MutableStateFlow(EditNameState())
+    val editState: StateFlow<EditNameState> = _editState.asStateFlow()
+
+    // One-time messages for a snackbar, e.g. "Name updated"
+    private val _messages = MutableSharedFlow<String>()
+    val messages: SharedFlow<String> = _messages.asSharedFlow()
+
+    fun startEditing() {
+        _editState.value = EditNameState(isEditing = true, name = user.value?.fullName.orEmpty())
+    }
+
+    fun onNameChange(name: String) {
+        _editState.update { it.copy(name = name, error = null) }
+    }
+
+    fun cancelEditing() {
+        _editState.value = EditNameState()
+    }
+
+    fun saveName() {
+        val state = _editState.value
+        if (state.isSaving) return
+        val error = ProfileNameValidator.validate(state.name)
+        if (error != null) {
+            _editState.update { it.copy(error = error) }
+            return
+        }
+        _editState.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            authRepository.updateFullName(state.name)
+                .onSuccess {
+                    _editState.value = EditNameState()
+                    _messages.emit("Name updated")
+                }
+                .onFailure {
+                    _editState.update { it.copy(isSaving = false, error = "Could not update your name. Please try again.") }
+                }
         }
     }
 }
