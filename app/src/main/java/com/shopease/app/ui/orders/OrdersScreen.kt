@@ -1,5 +1,6 @@
 package com.shopease.app.ui.orders
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,14 +9,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Receipt
@@ -38,6 +42,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -156,6 +161,8 @@ private fun OrderCard(order: Order, status: OrderStatus) {
             }
 
             if (expanded) {
+                HorizontalDivider()
+                OrderTimeline(order = order, status = status)
                 HorizontalDivider()
                 order.items.forEach { item ->
                     Row(modifier = Modifier.fillMaxWidth()) {
@@ -285,6 +292,68 @@ private fun OrderDetailText(title: String, text: String) {
         Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
+// Placed -> Shipped -> Delivered, with a filled dot for steps that are done
+@Composable
+private fun OrderTimeline(order: Order, status: OrderStatus) {
+    val steps = OrderStatusCalculator.timeline(order.placedAt, status)
+    val doneColor = MaterialTheme.colorScheme.primary
+    val pendingColor = MaterialTheme.colorScheme.outlineVariant
+
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        steps.forEachIndexed { index, step ->
+            Row {
+                // Dot, and a line down to the next step
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clip(CircleShape)
+                            .background(if (step.isDone) doneColor else pendingColor),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (step.isDone) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
+                    if (index < steps.lastIndex) {
+                        Box(
+                            modifier = Modifier
+                                .width(2.dp)
+                                .height(24.dp)
+                                .background(if (steps[index + 1].isDone) doneColor else pendingColor)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = step.status.label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (step.isDone) FontWeight.SemiBold else FontWeight.Normal,
+                        color = if (step.isDone) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = if (step.isDone) formatTimelineTime(step.time)
+                        else "Expected by ${formatTimelineTime(step.time)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+// 1762600000000 -> "08 Nov, 05:16 PM"
+private fun formatTimelineTime(timeMillis: Long): String =
+    SimpleDateFormat("dd MMM, hh:mm a", Locale.ENGLISH).format(Date(timeMillis))
+
 
 // 7 -> "SE00007"
 private fun formatOrderId(orderId: Long): String =

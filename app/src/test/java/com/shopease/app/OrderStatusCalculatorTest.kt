@@ -17,4 +17,11 @@ class OrderStatusCalculatorTest {
         assertEquals(OrderStatus.SHIPPED, OrderStatusCalculator.statusAt(placedAt, placedAt + 2 * oneMinute))
         assertEquals(OrderStatus.DELIVERED, OrderStatusCalculator.statusAt(placedAt, placedAt + 5 * oneMinute))
     }
+    @Test
+    fun `timeline marks steps done up to the current status`() {
+        val steps = OrderStatusCalculator.timeline(placedAt = 0L, current = OrderStatus.SHIPPED)
+
+        assertEquals(listOf(true, true, false), steps.map { it.isDone })   // Placed, Shipped done
+        assertEquals(OrderStatusCalculator.DELIVERED_AFTER_MILLIS, steps[2].time) // expected delivery time
+    }
 }
