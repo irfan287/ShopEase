@@ -2,4 +2,11 @@
 <resources>
 
     <style name="Theme.ShopEase" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Shown while the app starts: brand blue + ShopEase logo, then switches to Theme.ShopEase -->
+    <style name="Theme.ShopEase.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#1A4C9C</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.ShopEase</item>
+    </style>
 </resources>

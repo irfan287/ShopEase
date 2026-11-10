@@ -11,6 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopease.app.ui.navigation.AppNavGraph
 import com.shopease.app.ui.theme.ShopEaseTheme
@@ -22,7 +23,12 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Must be called before super.onCreate()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Keep the logo on screen until we know whether to open Login or Home,
+        // so a logged-in user never sees the Login screen flash
+        splashScreen.setKeepOnScreenCondition { viewModel.startDestination.value == null }
         enableEdgeToEdge()
         setContent {
             ShopEaseTheme {
