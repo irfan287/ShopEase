@@ -20,11 +20,13 @@ import kotlin.coroutines.cancellation.CancellationException
 import com.shopease.app.data.model.CheckoutDetails
 import com.shopease.app.data.model.CouponCalculator
 import com.shopease.app.data.model.toDisplayText
+import com.shopease.app.notification.OrderNotifier
 
 class OrderRepositoryImpl @Inject constructor(
     private val orderDao: OrderDao,
     private val cartDao: CartDao,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val orderNotifier: OrderNotifier
 ) : OrderRepository {
 
     // Switches to the new user's orders whenever the logged-in user changes
@@ -102,7 +104,10 @@ class OrderRepositoryImpl @Inject constructor(
                 billingAddress = details.billingAddress.toDisplayText(),
                 paymentMethod = details.paymentMethod.label
             )
-            Result.success(orderDao.insertOrderAndClearCart(order))
+            val orderId = orderDao.insertOrderAndClearCart(order)
+            // Order is saved -> schedule Placed / Shipped / Delivered notifications
+            orderNotifier.scheduleStatusUpdates(orderId)
+            Result.success(orderId)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

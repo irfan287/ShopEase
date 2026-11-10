@@ -1,6 +1,7 @@
 package com.shopease.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -24,12 +25,15 @@ import com.shopease.app.ui.signup.SignUpScreen
 import com.shopease.app.ui.wishlist.WishlistScreen
 
 @Composable
-fun AppNavGraph(startDestination: String) {
+fun AppNavGraph(
+    startDestination: String,
+    openOrders: Boolean = false
+    ) {
     val navController = rememberNavController()
 
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = startDestination,
     ) {
         composable(Screen.Login.route) { backStackEntry ->
             // Sign Up puts the new email into this entry's SavedStateHandle
@@ -166,6 +170,12 @@ fun AppNavGraph(startDestination: String) {
                     }
                 }
             )
+        }
+    }
+    // Notification tap -> go straight to My Orders (only when logged in)
+    LaunchedEffect(openOrders) {
+        if (openOrders && startDestination != Screen.Login.route) {
+            navController.navigate(Screen.Orders.route) { launchSingleTop = true }
         }
     }
 }

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shopease.app.notification.OrderNotifications
 import com.shopease.app.ui.navigation.AppNavGraph
 import com.shopease.app.ui.theme.ShopEaseTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -30,6 +31,9 @@ class MainActivity : ComponentActivity() {
         // so a logged-in user never sees the Login screen flash
         splashScreen.setKeepOnScreenCondition { viewModel.startDestination.value == null }
         enableEdgeToEdge()
+        // Opened by tapping an order notification? (fresh start only, not on rotation)
+        val openOrders = savedInstanceState == null &&
+                intent.getBooleanExtra(OrderNotifications.EXTRA_OPEN_ORDERS, false)
         setContent {
             ShopEaseTheme {
                 val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
@@ -40,7 +44,7 @@ class MainActivity : ComponentActivity() {
                         CircularProgressIndicator()
                     }
                 } else {
-                    AppNavGraph(startDestination = destination)
+                    AppNavGraph(startDestination = destination, openOrders = openOrders)
                 }
             }
         }
