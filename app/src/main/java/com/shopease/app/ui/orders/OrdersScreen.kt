@@ -92,10 +92,12 @@ fun OrdersScreen(
                 uiState.isLoading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
+
                 uiState.orders.isEmpty() -> EmptyOrders(
                     onStartShopping = onContinueShoppingClick,
                     modifier = Modifier.align(Alignment.Center)
                 )
+
                 else -> LazyColumn(
                     contentPadding = PaddingValues(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -142,7 +144,11 @@ private fun OrderCard(order: Order, status: OrderStatus) {
             }
 
             Text(
-                text = "${order.itemCount} ${if (order.itemCount == 1) "item" else "items"} · ${formatInr(order.total)}",
+                text = "${order.itemCount} ${if (order.itemCount == 1) "item" else "items"} · ${
+                    formatInr(
+                        order.total
+                    )
+                }",
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold
             )
@@ -292,6 +298,7 @@ private fun OrderDetailText(title: String, text: String) {
         Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
 // Placed -> Shipped -> Delivered, with a filled dot for steps that are done
 @Composable
 private fun OrderTimeline(order: Order, status: OrderStatus) {

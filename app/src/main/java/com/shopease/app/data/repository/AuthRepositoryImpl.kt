@@ -1,6 +1,7 @@
 package com.shopease.app.data.repository
 
 import com.shopease.app.data.local.CartDao
+import com.shopease.app.data.local.ChatDao
 import com.shopease.app.data.local.PasswordHasher
 import com.shopease.app.data.local.SessionManager
 import com.shopease.app.data.local.UserDao
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.first
 import retrofit2.HttpException
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
-import com.shopease.app.data.local.ChatDao
 
 class AuthRepositoryImpl @Inject constructor(
     private val api: ProductApiService,
@@ -41,7 +41,8 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     private suspend fun loginWithLocalAccount(email: String, password: String): Result<User> {
-        val user = userDao.findByEmail(email) ?: return Result.failure(InvalidCredentialsException())
+        val user =
+            userDao.findByEmail(email) ?: return Result.failure(InvalidCredentialsException())
         return if (PasswordHasher.verify(password, user.salt, user.passwordHash)) {
             Result.success(user.toUser())
         } else {
@@ -95,6 +96,7 @@ class AuthRepositoryImpl @Inject constructor(
         cartDao.clear()
         chatDao.clearAll() // AI chat history is private to the user, so it goes on logout
     }
+
     override suspend fun updateFullName(fullName: String): Result<Unit> {
         val user = sessionManager.currentUser.first()
             ?: return Result.failure(IllegalStateException("Not logged in."))

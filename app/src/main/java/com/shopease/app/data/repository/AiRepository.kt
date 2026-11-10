@@ -83,7 +83,9 @@ class AiRepositoryImpl @Inject constructor(
             repeat(MAX_ATTEMPTS) { attempt ->
                 try {
                     val text = geminiService.generateContent(model, apiKey, request).replyText()
-                    return if (text != null) Result.success(text) else Result.failure(EmptyAiReplyException())
+                    return if (text != null) Result.success(text) else Result.failure(
+                        EmptyAiReplyException()
+                    )
                 } catch (e: CancellationException) {
                     throw e // let coroutine cancellation work normally
                 } catch (e: Exception) {

@@ -18,6 +18,7 @@ object SignUpValidator {
         !EMAIL_REGEX.matches(email.trim()) -> "Please enter a valid email address."
         password.length < LoginValidator.MIN_PASSWORD_LENGTH ->
             "Password must be at least ${LoginValidator.MIN_PASSWORD_LENGTH} characters."
+
         password != confirmPassword -> "Passwords do not match."
         else -> null
     }

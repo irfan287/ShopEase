@@ -5,14 +5,43 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.*
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,7 +81,10 @@ fun CheckoutScreen(
 
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(checkoutContext, Manifest.permission.POST_NOTIFICATIONS)
+            ContextCompat.checkSelfPermission(
+                checkoutContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            )
             != PackageManager.PERMISSION_GRANTED
         ) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -93,10 +125,15 @@ fun CheckoutScreen(
                     Button(
                         onClick = viewModel::placeOrder,
                         enabled = !state.isPlacing && state.items.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth().height(52.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
                     ) {
                         if (state.isPlacing) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
                         } else {
                             Text("Place order · ${formatInr(state.summary.grandTotal)}")
                         }
@@ -106,7 +143,11 @@ fun CheckoutScreen(
         }
     ) { innerPadding ->
         if (state.isLoading) {
-            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding), contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
             }
             return@Scaffold
@@ -138,7 +179,11 @@ fun CheckoutScreen(
                     }
                 }
                 TextButton(onClick = onAddAddressClick) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Filled.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(Modifier.width(4.dp))
                     Text("Add a new address")
                 }
@@ -244,8 +289,15 @@ fun CheckoutScreen(
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             content()
         }
     }
@@ -266,7 +318,10 @@ private fun AddressOption(address: Address, selected: Boolean, onSelect: () -> U
                 text = if (address.isDefault) "${address.fullName} (Default)" else address.fullName,
                 fontWeight = FontWeight.SemiBold
             )
-            Text("${address.line}, ${address.city}, ${address.state} - ${address.pincode}", style = MaterialTheme.typography.bodySmall)
+            Text(
+                "${address.line}, ${address.city}, ${address.state} - ${address.pincode}",
+                style = MaterialTheme.typography.bodySmall
+            )
             Text("Phone: ${address.phone}", style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -274,7 +329,10 @@ private fun AddressOption(address: Address, selected: Boolean, onSelect: () -> U
 
 @Composable
 private fun SummaryRows(summary: CheckoutSummary) {
-    SummaryRow("Price (${summary.itemCount} ${if (summary.itemCount == 1) "item" else "items"})", formatInr(summary.subtotal))
+    SummaryRow(
+        "Price (${summary.itemCount} ${if (summary.itemCount == 1) "item" else "items"})",
+        formatInr(summary.subtotal)
+    )
     if (summary.discount > 0) {
         SummaryRow("Coupon discount", "− ${formatInr(summary.discount)}", color = SavingsGreen)
     }
@@ -285,7 +343,12 @@ private fun SummaryRows(summary: CheckoutSummary) {
 }
 
 @Composable
-private fun SummaryRow(label: String, value: String, bold: Boolean = false, color: Color = Color.Unspecified) {
+private fun SummaryRow(
+    label: String,
+    value: String,
+    bold: Boolean = false,
+    color: Color = Color.Unspecified
+) {
     Row(modifier = Modifier.fillMaxWidth()) {
         Text(
             label,

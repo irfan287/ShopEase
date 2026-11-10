@@ -2,7 +2,16 @@ package com.shopease.app.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
@@ -33,14 +42,22 @@ private data class PromoBanner(
 )
 
 private val BANNERS = listOf(
-    PromoBanner("10% off everything", "Use code SHOPEASE10 at checkout · up to ₹500", null,
-        listOf(Color(0xFF3949AB), Color(0xFF1E88E5))),
-    PromoBanner("Free shipping", "Use code FREESHIP on any order", null,
-        listOf(Color(0xFF00897B), Color(0xFF43A047))),
-    PromoBanner("New smartphones", "The latest phones at great prices · Shop now", "smartphones",
-        listOf(Color(0xFF6A1B9A), Color(0xFFAB47BC))),
-    PromoBanner("Top laptops", "Powerful picks for work and study · Shop now", "laptops",
-        listOf(Color(0xFFBF360C), Color(0xFFFF8F00)))
+    PromoBanner(
+        "10% off everything", "Use code SHOPEASE10 at checkout · up to ₹500", null,
+        listOf(Color(0xFF3949AB), Color(0xFF1E88E5))
+    ),
+    PromoBanner(
+        "Free shipping", "Use code FREESHIP on any order", null,
+        listOf(Color(0xFF00897B), Color(0xFF43A047))
+    ),
+    PromoBanner(
+        "New smartphones", "The latest phones at great prices · Shop now", "smartphones",
+        listOf(Color(0xFF6A1B9A), Color(0xFFAB47BC))
+    ),
+    PromoBanner(
+        "Top laptops", "Powerful picks for work and study · Shop now", "laptops",
+        listOf(Color(0xFFBF360C), Color(0xFFFF8F00))
+    )
 )
 
 private const val AUTO_SCROLL_MILLIS = 3_500L

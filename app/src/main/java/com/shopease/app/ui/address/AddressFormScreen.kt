@@ -1,12 +1,31 @@
 package com.shopease.app.ui.address
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,7 +86,13 @@ fun AddressFormScreen(
                 value = address.phone,
                 error = errors.phone,
                 // digits only, at most 10
-                onValueChange = { v -> viewModel.updateAddress { it.copy(phone = v.filter(Char::isDigit).take(10)) } },
+                onValueChange = { v ->
+                    viewModel.updateAddress {
+                        it.copy(
+                            phone = v.filter(Char::isDigit).take(10)
+                        )
+                    }
+                },
                 keyboardType = KeyboardType.Phone
             )
             AddressField(
@@ -96,7 +121,13 @@ fun AddressFormScreen(
                 value = address.pincode,
                 error = errors.pincode,
                 // digits only, at most 6
-                onValueChange = { v -> viewModel.updateAddress { it.copy(pincode = v.filter(Char::isDigit).take(6)) } },
+                onValueChange = { v ->
+                    viewModel.updateAddress {
+                        it.copy(
+                            pincode = v.filter(Char::isDigit).take(6)
+                        )
+                    }
+                },
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
             )
@@ -117,7 +148,9 @@ fun AddressFormScreen(
             Button(
                 onClick = viewModel::save,
                 enabled = !state.isSaving,
-                modifier = Modifier.fillMaxWidth().height(52.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
             ) {
                 if (state.isSaving) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)

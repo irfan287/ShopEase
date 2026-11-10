@@ -6,9 +6,12 @@ import com.shopease.app.data.local.OrderEntity
 import com.shopease.app.data.local.SessionManager
 import com.shopease.app.data.local.toCartItem
 import com.shopease.app.data.local.toOrder
-import com.shopease.app.data.model.CartCalculator
+import com.shopease.app.data.model.CheckoutDetails
+import com.shopease.app.data.model.CouponCalculator
 import com.shopease.app.data.model.Order
 import com.shopease.app.data.model.OrderItem
+import com.shopease.app.data.model.toDisplayText
+import com.shopease.app.notification.OrderNotifier
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -17,10 +20,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
-import com.shopease.app.data.model.CheckoutDetails
-import com.shopease.app.data.model.CouponCalculator
-import com.shopease.app.data.model.toDisplayText
-import com.shopease.app.notification.OrderNotifier
 
 class OrderRepositoryImpl @Inject constructor(
     private val orderDao: OrderDao,
@@ -38,6 +37,7 @@ class OrderRepositoryImpl @Inject constructor(
             orderDao.observeOrders(user.email).map { entities -> entities.map { it.toOrder() } }
         }
     }
+
     override suspend fun placeOrder(details: CheckoutDetails): Result<Long> {
         return try {
             val user = sessionManager.currentUser.first()

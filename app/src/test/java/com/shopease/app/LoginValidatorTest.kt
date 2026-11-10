@@ -37,8 +37,8 @@ class LoginValidatorTest {
     }
 
     @Test
-    fun `valid email `(){
-        val result = LoginValidator.validate("irfan@test.com","test999")
+    fun `valid email `() {
+        val result = LoginValidator.validate("irfan@test.com", "test999")
         assertNull(result)
     }
 }

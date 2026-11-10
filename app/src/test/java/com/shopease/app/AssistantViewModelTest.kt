@@ -1,8 +1,6 @@
 package com.shopease.app
 
-import android.graphics.ColorSpace.match
 import android.util.Log
-import androidx.compose.ui.graphics.colorspace.ColorSpaces.match
 import com.shopease.app.data.model.Product
 import com.shopease.app.data.repository.AiRepository
 import com.shopease.app.data.repository.AssistantReply

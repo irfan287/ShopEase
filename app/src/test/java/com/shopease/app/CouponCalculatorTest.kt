@@ -10,7 +10,14 @@ import org.junit.Test
 class CouponCalculatorTest {
 
     private fun item(price: Double) =
-        CartItem(productId = 1, title = "Item", thumbnail = "", price = price, mrp = price, quantity = 1)
+        CartItem(
+            productId = 1,
+            title = "Item",
+            thumbnail = "",
+            price = price,
+            mrp = price,
+            quantity = 1
+        )
 
     @Test
     fun `SHOPEASE10 gives 10 percent off`() {
@@ -22,7 +29,8 @@ class CouponCalculatorTest {
 
     @Test
     fun `SHOPEASE10 discount is capped at 500`() {
-        val result = CouponCalculator.apply("SHOPEASE10", subtotal = 10_000.0) as CouponResult.Applied
+        val result =
+            CouponCalculator.apply("SHOPEASE10", subtotal = 10_000.0) as CouponResult.Applied
 
         assertEquals(500.0, result.discount, 0.0)
     }

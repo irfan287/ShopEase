@@ -17,7 +17,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class AddressFormState(
-    val address: Address = Address(fullName = "", phone = "", line = "", city = "", state = "", pincode = ""),
+    val address: Address = Address(
+        fullName = "",
+        phone = "",
+        line = "",
+        city = "",
+        state = "",
+        pincode = ""
+    ),
     val errors: AddressErrors = AddressErrors(),
     val isEditing: Boolean = false,
     val wasDefault: Boolean = false,   // a default address can't be un-defaulted here

@@ -44,7 +44,8 @@ object LocalRecommender {
             .map { product ->
                 val words = toWords("${product.title} ${product.brand} ${product.category}")
                 // Longer keywords are more specific ("fragrance" beats "men"), so they count more
-                product to keywords.filter { keyword -> matches(keyword, words) }.sumOf { it.length }
+                product to keywords.filter { keyword -> matches(keyword, words) }
+                    .sumOf { it.length }
             }
             .filter { (_, score) -> score > 0 }
             .sortedWith(

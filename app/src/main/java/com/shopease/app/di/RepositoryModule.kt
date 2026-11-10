@@ -1,26 +1,26 @@
 package com.shopease.app.di
 
+import com.shopease.app.data.repository.AddressRepository
+import com.shopease.app.data.repository.AddressRepositoryImpl
+import com.shopease.app.data.repository.AiRepository
+import com.shopease.app.data.repository.AiRepositoryImpl
 import com.shopease.app.data.repository.AuthRepository
 import com.shopease.app.data.repository.AuthRepositoryImpl
 import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.CartRepositoryImpl
+import com.shopease.app.data.repository.ChatRepository
+import com.shopease.app.data.repository.ChatRepositoryImpl
 import com.shopease.app.data.repository.OrderRepository
 import com.shopease.app.data.repository.OrderRepositoryImpl
 import com.shopease.app.data.repository.ProductRepository
 import com.shopease.app.data.repository.ProductRepositoryImpl
-import com.shopease.app.data.repository.AiRepository
-import com.shopease.app.data.repository.AiRepositoryImpl
+import com.shopease.app.data.repository.WishlistRepository
+import com.shopease.app.data.repository.WishlistRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import com.shopease.app.data.repository.WishlistRepository
-import com.shopease.app.data.repository.WishlistRepositoryImpl
-import com.shopease.app.data.repository.AddressRepository
-import com.shopease.app.data.repository.AddressRepositoryImpl
-import com.shopease.app.data.repository.ChatRepository
-import com.shopease.app.data.repository.ChatRepositoryImpl
 
 @Module
 @InstallIn(SingletonComponent::class)

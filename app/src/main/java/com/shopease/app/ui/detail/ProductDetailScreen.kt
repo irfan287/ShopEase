@@ -76,18 +76,18 @@ fun ProductDetailScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-            actions = {
-                val state = uiState
-                if (state is ProductDetailUiState.Success) {
-                    IconButton(onClick = { viewModel.toggleWishlist(state.product) }) {
-                        Icon(
-                            imageVector = if (isInWishlist) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                            contentDescription = if (isInWishlist) "Remove from wishlist" else "Add to wishlist",
-                            tint = if (isInWishlist) Color(0xFFE53935) else LocalContentColor.current
-                        )
+                actions = {
+                    val state = uiState
+                    if (state is ProductDetailUiState.Success) {
+                        IconButton(onClick = { viewModel.toggleWishlist(state.product) }) {
+                            Icon(
+                                imageVector = if (isInWishlist) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                contentDescription = if (isInWishlist) "Remove from wishlist" else "Add to wishlist",
+                                tint = if (isInWishlist) Color(0xFFE53935) else LocalContentColor.current
+                            )
+                        }
                     }
                 }
-            }
             )
         },
         bottomBar = {
@@ -122,11 +122,13 @@ fun ProductDetailScreen(
                 is ProductDetailUiState.Loading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
+
                 is ProductDetailUiState.Error -> ErrorContent(
                     message = state.message,
                     onRetry = viewModel::loadProduct,
                     modifier = Modifier.align(Alignment.Center)
                 )
+
                 is ProductDetailUiState.Success -> ProductDetailContent(
                     product = state.product,
                     aiSummary = aiSummary,

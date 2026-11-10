@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.shopease.app.data.local.AddressDao
 import com.shopease.app.data.local.AppDatabase
 import com.shopease.app.data.local.CartDao
+import com.shopease.app.data.local.ChatDao
 import com.shopease.app.data.local.OrderDao
 import com.shopease.app.data.local.UserDao
 import com.shopease.app.data.local.WishlistDao
@@ -14,7 +15,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import com.shopease.app.data.local.ChatDao
 
 @Module
 @InstallIn(SingletonComponent::class)

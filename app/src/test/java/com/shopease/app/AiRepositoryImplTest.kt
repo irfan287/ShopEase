@@ -40,17 +40,35 @@ class AiRepositoryImplTest {
         assertTrue(result.isFailure)
         // 2 models x 2 attempts each
         coVerify(exactly = 4) { geminiService.generateContent(any(), any(), any()) }
-        coVerify(exactly = 2) { geminiService.generateContent("gemini-2.5-flash-lite", any(), any()) }
+        coVerify(exactly = 2) {
+            geminiService.generateContent(
+                "gemini-2.5-flash-lite",
+                any(),
+                any()
+            )
+        }
     }
 
     @Test
     fun `slow answer retries once but does not try the backup model`() = runTest {
-        coEvery { geminiService.generateContent(any(), any(), any()) } throws SocketTimeoutException("timeout")
+        coEvery {
+            geminiService.generateContent(
+                any(),
+                any(),
+                any()
+            )
+        } throws SocketTimeoutException("timeout")
 
         repository.askGemini("Suggest a phone")
 
         coVerify(exactly = 2) { geminiService.generateContent(any(), any(), any()) }
-        coVerify(exactly = 0) { geminiService.generateContent("gemini-2.5-flash-lite", any(), any()) }
+        coVerify(exactly = 0) {
+            geminiService.generateContent(
+                "gemini-2.5-flash-lite",
+                any(),
+                any()
+            )
+        }
     }
 
     @Test

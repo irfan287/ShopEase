@@ -27,7 +27,8 @@ class AddressValidatorTest {
 
     @Test
     fun `empty address shows an error on every field`() {
-        val empty = Address(fullName = "", phone = "", line = "", city = "", state = "", pincode = "")
+        val empty =
+            Address(fullName = "", phone = "", line = "", city = "", state = "", pincode = "")
 
         val errors = AddressValidator.validate(empty)
 

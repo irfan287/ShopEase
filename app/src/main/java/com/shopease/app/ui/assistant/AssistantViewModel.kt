@@ -116,7 +116,15 @@ class AssistantViewModel @Inject constructor(
                             )
                         )
                     },
-                    onFailure = { error -> chatRepository.add(fallbackReply(question, products, error)) }
+                    onFailure = { error ->
+                        chatRepository.add(
+                            fallbackReply(
+                                question,
+                                products,
+                                error
+                            )
+                        )
+                    }
                 )
             } finally {
                 isThinking.value = false
@@ -145,8 +153,16 @@ class AssistantViewModel @Inject constructor(
     }
 
     // AI failed: try our own keyword search first, show an error only if nothing matches
-    private fun fallbackReply(question: String, products: List<Product>, error: Throwable): SavedChatMessage {
-        Log.w("AssistantViewModel", "AI request failed: ${error::class.simpleName} ${error.message}", error)
+    private fun fallbackReply(
+        question: String,
+        products: List<Product>,
+        error: Throwable
+    ): SavedChatMessage {
+        Log.w(
+            "AssistantViewModel",
+            "AI request failed: ${error::class.simpleName} ${error.message}",
+            error
+        )
         val matches = LocalRecommender.recommend(question, products)
         return if (matches.isNotEmpty()) {
             SavedChatMessage(
@@ -165,6 +181,7 @@ class AssistantViewModel @Inject constructor(
         error is IOException -> "No internet connection. Please check your network and try again."
         error is HttpException && (error.code() == 429 || error.code() == 503) ->
             "The assistant is very busy right now. Please try again in a minute."
+
         error is EmptyAiReplyException -> "Sorry, I couldn't get an answer for that. Please try asking in a different way."
         else -> "Sorry, the assistant is unavailable right now. Please try again later."
     }

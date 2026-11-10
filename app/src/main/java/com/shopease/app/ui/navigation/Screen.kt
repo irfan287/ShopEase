@@ -7,6 +7,7 @@ sealed class Screen(val route: String) {
     data object ProductDetail : Screen("product_detail/{productId}") {
         fun createRoute(productId: Int) = "product_detail/$productId"
     }
+
     data object Cart : Screen("cart")
     data object Orders : Screen("orders")
     data object Assistant : Screen("assistant")
@@ -19,5 +20,6 @@ sealed class Screen(val route: String) {
         fun createRoute(addressId: Int = 0) = "address_form/$addressId"   // 0 = new address
 
     }
+
     data object Checkout : Screen("checkout")
 }

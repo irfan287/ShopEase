@@ -53,7 +53,8 @@ class ProductRecommenderTest {
         val all = listOf(laptopA, laptopB, laptopC, phone, phone2)
 
         // two laptops and one phone saved -> laptops rank above phones
-        val result = ProductRecommender.recommend(all, interestIds = setOf(laptopA.id, laptopB.id, phone.id))
+        val result =
+            ProductRecommender.recommend(all, interestIds = setOf(laptopA.id, laptopB.id, phone.id))
 
         assertEquals(listOf(laptopC, phone2), result)
     }

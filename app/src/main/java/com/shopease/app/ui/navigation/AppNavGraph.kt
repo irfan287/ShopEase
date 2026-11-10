@@ -28,7 +28,7 @@ import com.shopease.app.ui.wishlist.WishlistScreen
 fun AppNavGraph(
     startDestination: String,
     openOrders: Boolean = false
-    ) {
+) {
     val navController = rememberNavController()
 
     NavHost(

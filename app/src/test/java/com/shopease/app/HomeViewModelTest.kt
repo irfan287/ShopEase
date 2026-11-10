@@ -2,13 +2,14 @@ package com.shopease.app
 
 import com.shopease.app.data.model.Product
 import com.shopease.app.data.repository.CartRepository
+import com.shopease.app.data.repository.OrderRepository
 import com.shopease.app.data.repository.ProductRepository
+import com.shopease.app.data.repository.WishlistRepository
 import com.shopease.app.ui.home.HomeUiState
 import com.shopease.app.ui.home.HomeViewModel
 import com.shopease.app.ui.home.SortOption
-import com.shopease.app.data.repository.WishlistRepository
-import io.mockk.coVerify
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
@@ -19,7 +20,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
-import com.shopease.app.data.repository.OrderRepository
 
 class HomeViewModelTest {
 
@@ -36,9 +36,30 @@ class HomeViewModelTest {
 
 
     private val products = listOf(
-        product(id = 1, title = "Essence Mascara", category = "beauty", brand = "Essence", price = 500.0, rating = 4.0),
-        product(id = 2, title = "iPhone 13 Pro", category = "smartphones", brand = "Apple", price = 80000.0, rating = 4.8),
-        product(id = 3, title = "MacBook Pro", category = "laptops", brand = "Apple", price = 120000.0, rating = 4.5)
+        product(
+            id = 1,
+            title = "Essence Mascara",
+            category = "beauty",
+            brand = "Essence",
+            price = 500.0,
+            rating = 4.0
+        ),
+        product(
+            id = 2,
+            title = "iPhone 13 Pro",
+            category = "smartphones",
+            brand = "Apple",
+            price = 80000.0,
+            rating = 4.8
+        ),
+        product(
+            id = 3,
+            title = "MacBook Pro",
+            category = "laptops",
+            brand = "Apple",
+            price = 120000.0,
+            rating = 4.5
+        )
     )
 
     @Before
@@ -48,7 +69,8 @@ class HomeViewModelTest {
         every { orderRepository.orders } returns flowOf(emptyList())
     }
 
-    private fun createViewModel() = HomeViewModel(productRepository, cartRepository, wishlistRepository, orderRepository)
+    private fun createViewModel() =
+        HomeViewModel(productRepository, cartRepository, wishlistRepository, orderRepository)
 
     @Test
     fun `products load into success state with featured categories first`() = runTest {
@@ -116,7 +138,9 @@ class HomeViewModelTest {
         viewModel.onSortSelected(SortOption.RATING)
 
         val state = viewModel.uiState.value as HomeUiState.Success
-        assertEquals(listOf("iPhone 13 Pro", "MacBook Pro", "Essence Mascara"), state.products.map { it.title })
+        assertEquals(
+            listOf("iPhone 13 Pro", "MacBook Pro", "Essence Mascara"),
+            state.products.map { it.title })
     }
 
     @Test

@@ -30,15 +30,16 @@ fun AddressEntity.toAddress() = Address(
     isDefault = isDefault
 )
 
-fun Address.toEntity(userEmail: String, createdAt: Long = System.currentTimeMillis()) = AddressEntity(
-    id = id,
-    userEmail = userEmail,
-    fullName = fullName.trim(),
-    phone = phone.trim(),
-    line = line.trim(),
-    city = city.trim(),
-    state = state.trim(),
-    pincode = pincode.trim(),
-    isDefault = isDefault,
-    createdAt = createdAt
-)
+fun Address.toEntity(userEmail: String, createdAt: Long = System.currentTimeMillis()) =
+    AddressEntity(
+        id = id,
+        userEmail = userEmail,
+        fullName = fullName.trim(),
+        phone = phone.trim(),
+        line = line.trim(),
+        city = city.trim(),
+        state = state.trim(),
+        pincode = pincode.trim(),
+        isDefault = isDefault,
+        createdAt = createdAt
+    )

@@ -68,16 +68,34 @@ object CouponCalculator {
             "" -> CouponResult.Invalid("Please enter a coupon code.")
             PERCENT_CODE -> {
                 val discount = min(round(subtotal * PERCENT_RATE), PERCENT_MAX_DISCOUNT)
-                CouponResult.Applied(cleanCode, discount, freeShipping = false, message = "10% discount applied.")
+                CouponResult.Applied(
+                    cleanCode,
+                    discount,
+                    freeShipping = false,
+                    message = "10% discount applied."
+                )
             }
+
             FLAT_CODE ->
                 if (subtotal < FLAT_MIN_ORDER) {
                     CouponResult.Invalid("FLAT100 is valid on orders of ₹999 or more.")
                 } else {
-                    CouponResult.Applied(cleanCode, FLAT_DISCOUNT, freeShipping = false, message = "₹100 discount applied.")
+                    CouponResult.Applied(
+                        cleanCode,
+                        FLAT_DISCOUNT,
+                        freeShipping = false,
+                        message = "₹100 discount applied."
+                    )
                 }
+
             FREE_SHIPPING_CODE ->
-                CouponResult.Applied(cleanCode, 0.0, freeShipping = true, message = "Free shipping applied.")
+                CouponResult.Applied(
+                    cleanCode,
+                    0.0,
+                    freeShipping = true,
+                    message = "Free shipping applied."
+                )
+
             else -> CouponResult.Invalid("This coupon code is not valid.")
         }
     }
@@ -87,7 +105,10 @@ object CouponCalculator {
         val cart = CartCalculator.summarize(items)
         val discount = min(coupon?.discount ?: 0.0, cart.totalPrice)
         val taxable = cart.totalPrice - discount
-        val shipping = if (coupon?.freeShipping == true) 0.0 else CartCalculator.shippingFor(cart.totalPrice, cart.itemCount)
+        val shipping = if (coupon?.freeShipping == true) 0.0 else CartCalculator.shippingFor(
+            cart.totalPrice,
+            cart.itemCount
+        )
         return CheckoutSummary(
             itemCount = cart.itemCount,
             subtotal = cart.totalPrice,

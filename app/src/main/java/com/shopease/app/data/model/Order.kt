@@ -53,6 +53,7 @@ object OrderStatusCalculator {
             else -> OrderStatus.PLACED
         }
     }
+
     // All three steps with their times; steps up to the current status are done
     fun timeline(placedAt: Long, current: OrderStatus): List<TimelineStep> = listOf(
         TimelineStep(OrderStatus.PLACED, placedAt, isDone = true),

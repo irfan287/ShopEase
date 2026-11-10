@@ -60,6 +60,7 @@ class LocalRecommenderTest {
 
         assertEquals(listOf(huawei, lenovo), result)
     }
+
     @Test
     fun `short keyword men does not match womens products`() {
         val mensWatch = product(6, "Rolex Cellini", "mens-watches", 6_97_067.0, 4.97)
@@ -69,13 +70,18 @@ class LocalRecommenderTest {
 
         assertEquals(listOf(mensWatch), result) // the women's bag must not appear
     }
+
     @Test
     fun `specific keyword ranks above short keyword`() {
         val perfume = product(8, "Calvin Klein CK One", "fragrances", 4_169.0, 4.37)
         val mensWatch = product(9, "Rolex Cellini", "mens-watches", 6_97_067.0, 4.97)
 
-        val result = LocalRecommender.recommend("Best fragrance for men", listOf(mensWatch, perfume))
+        val result =
+            LocalRecommender.recommend("Best fragrance for men", listOf(mensWatch, perfume))
 
-        assertEquals(listOf(perfume, mensWatch), result) // fragrance first, even with a lower rating
+        assertEquals(
+            listOf(perfume, mensWatch),
+            result
+        ) // fragrance first, even with a lower rating
     }
 }

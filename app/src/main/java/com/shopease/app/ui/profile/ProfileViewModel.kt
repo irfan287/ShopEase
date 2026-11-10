@@ -6,16 +6,16 @@ import com.shopease.app.data.model.User
 import com.shopease.app.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 // State of the "edit name" form on Account details
 data class EditNameState(
@@ -52,6 +52,7 @@ class ProfileViewModel @Inject constructor(
             _loggedOut.emit(Unit)
         }
     }
+
     private val _editState = MutableStateFlow(EditNameState())
     val editState: StateFlow<EditNameState> = _editState.asStateFlow()
 
@@ -87,7 +88,12 @@ class ProfileViewModel @Inject constructor(
                     _messages.emit("Name updated")
                 }
                 .onFailure {
-                    _editState.update { it.copy(isSaving = false, error = "Could not update your name. Please try again.") }
+                    _editState.update {
+                        it.copy(
+                            isSaving = false,
+                            error = "Could not update your name. Please try again."
+                        )
+                    }
                 }
         }
     }

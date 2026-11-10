@@ -73,13 +73,15 @@ class CheckoutViewModel @Inject constructor(
         choices
     ) { items, addresses, c ->
         val subtotal = CartCalculator.summarize(items).totalPrice
-        val coupon = c.couponCode?.let { CouponCalculator.apply(it, subtotal) } as? CouponResult.Applied
+        val coupon =
+            c.couponCode?.let { CouponCalculator.apply(it, subtotal) } as? CouponResult.Applied
 
         // Chosen address if it still exists, otherwise the default, otherwise the first one
         val delivery = addresses.find { it.id == c.deliveryAddressId }
             ?: addresses.firstOrNull { it.isDefault }
             ?: addresses.firstOrNull()
-        val billing = if (c.billingSameAsDelivery) delivery else addresses.find { it.id == c.billingAddressId }
+        val billing =
+            if (c.billingSameAsDelivery) delivery else addresses.find { it.id == c.billingAddressId }
 
         CheckoutUiState(
             isLoading = false,
@@ -108,21 +110,35 @@ class CheckoutViewModel @Inject constructor(
     private val _orderPlaced = MutableSharedFlow<Long>()
     val orderPlaced: SharedFlow<Long> = _orderPlaced.asSharedFlow()
 
-    fun selectDeliveryAddress(id: Int) = choices.update { it.copy(deliveryAddressId = id, error = null) }
+    fun selectDeliveryAddress(id: Int) =
+        choices.update { it.copy(deliveryAddressId = id, error = null) }
 
-    fun setBillingSameAsDelivery(same: Boolean) = choices.update { it.copy(billingSameAsDelivery = same, error = null) }
+    fun setBillingSameAsDelivery(same: Boolean) =
+        choices.update { it.copy(billingSameAsDelivery = same, error = null) }
 
-    fun selectBillingAddress(id: Int) = choices.update { it.copy(billingAddressId = id, error = null) }
+    fun selectBillingAddress(id: Int) =
+        choices.update { it.copy(billingAddressId = id, error = null) }
 
     fun onCouponInputChange(text: String) =
-        choices.update { it.copy(couponInput = text.uppercase(), couponMessage = null, couponIsError = false) }
+        choices.update {
+            it.copy(
+                couponInput = text.uppercase(),
+                couponMessage = null,
+                couponIsError = false
+            )
+        }
 
     fun applyCoupon() {
         val subtotal = uiState.value.summary.subtotal
         when (val result = CouponCalculator.apply(choices.value.couponInput, subtotal)) {
             is CouponResult.Applied -> choices.update {
-                it.copy(couponCode = result.code, couponMessage = result.message, couponIsError = false)
+                it.copy(
+                    couponCode = result.code,
+                    couponMessage = result.message,
+                    couponIsError = false
+                )
             }
+
             is CouponResult.Invalid -> choices.update {
                 it.copy(couponCode = null, couponMessage = result.message, couponIsError = true)
             }
@@ -133,7 +149,8 @@ class CheckoutViewModel @Inject constructor(
         it.copy(couponCode = null, couponInput = "", couponMessage = null, couponIsError = false)
     }
 
-    fun selectPaymentMethod(method: PaymentMethod) = choices.update { it.copy(paymentMethod = method, error = null) }
+    fun selectPaymentMethod(method: PaymentMethod) =
+        choices.update { it.copy(paymentMethod = method, error = null) }
 
     fun placeOrder() {
         val state = uiState.value
@@ -165,7 +182,12 @@ class CheckoutViewModel @Inject constructor(
                 choices.update { it.copy(isPlacing = false) }
                 _orderPlaced.emit(orderId)
             }.onFailure {
-                choices.update { it.copy(isPlacing = false, error = "Could not place your order. Please try again.") }
+                choices.update {
+                    it.copy(
+                        isPlacing = false,
+                        error = "Could not place your order. Please try again."
+                    )
+                }
             }
         }
     }

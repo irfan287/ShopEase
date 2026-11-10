@@ -10,6 +10,7 @@ object LoginValidator {
         password.isBlank() -> "Please enter your password."
         password.length < MIN_PASSWORD_LENGTH ->
             "Password must be at least $MIN_PASSWORD_LENGTH characters."
+
         else -> null
     }
 }

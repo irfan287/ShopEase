@@ -3,10 +3,10 @@ package com.shopease.app
 
 import com.shopease.app.data.local.SessionManager
 import com.shopease.app.data.local.WishlistDao
+import com.shopease.app.data.model.Product
 import com.shopease.app.data.model.User
 import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.WishlistRepositoryImpl
-import com.shopease.app.data.model.Product
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
@@ -21,7 +21,6 @@ class WishlistRepositoryImplTest {
     private val cartRepository: CartRepository = mockk(relaxed = true)
     private val sessionManager: SessionManager = mockk(relaxed = true)
     private val product = mockk<Product>(relaxed = true).also { every { it.id } returns 5 }
-
 
 
     // Logged in as irfan@test.com with an empty wishlist, or logged out

@@ -25,8 +25,6 @@ data class GenerationConfig(
 )
 
 
-
-
 data class GeminiResponse(
     val candidates: List<GeminiCandidate>? = null
 )

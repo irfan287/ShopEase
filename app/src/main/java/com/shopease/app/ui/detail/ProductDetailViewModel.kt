@@ -7,19 +7,19 @@ import com.shopease.app.data.model.Product
 import com.shopease.app.data.repository.AiRepository
 import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.ProductRepository
+import com.shopease.app.data.repository.WishlistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.net.SocketTimeoutException
 import javax.inject.Inject
 import kotlin.math.roundToInt
-import com.shopease.app.data.repository.WishlistRepository
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 
 // State of the "AI summary" card on Product Detail
 sealed interface AiSummaryState {

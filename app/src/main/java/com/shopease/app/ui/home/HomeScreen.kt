@@ -60,7 +60,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shopease.app.data.model.Product
 import com.shopease.app.ui.components.ErrorContent
 import com.shopease.app.ui.components.ProductCard
@@ -97,7 +96,10 @@ fun HomeScreen(
                                 }
                             }
                         ) {
-                            Icon(Icons.Filled.ShoppingCart, contentDescription = "Cart, $cartCount items")
+                            Icon(
+                                Icons.Filled.ShoppingCart,
+                                contentDescription = "Cart, $cartCount items"
+                            )
                         }
                     }
                     IconButton(onClick = onProfileClick) {
@@ -116,11 +118,13 @@ fun HomeScreen(
                 is HomeUiState.Loading -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
+
                 is HomeUiState.Error -> ErrorContent(
                     message = state.message,
                     onRetry = viewModel::loadProducts,
                     modifier = Modifier.align(Alignment.Center)
                 )
+
                 is HomeUiState.Success -> HomeContent(
                     state = state,
                     onSearchQueryChange = viewModel::onSearchQueryChange,
@@ -245,7 +249,7 @@ private fun HomeContent(
                 showHeader = state.selectedCategory == null && state.searchQuery.isBlank(),
                 recommended = state.recommended,
                 onBannerClick = onCategorySelected,
-                )
+            )
         }
     }
 }

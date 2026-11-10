@@ -10,8 +10,22 @@ class CartCalculatorTest {
     @Test
     fun `summary adds up quantity, MRP, price, savings and grand total`() {
         val items = listOf(
-            CartItem(productId = 1, title = "A", thumbnail = "", price = 100.0, mrp = 120.0, quantity = 2),
-            CartItem(productId = 2, title = "B", thumbnail = "", price = 50.0, mrp = 50.0, quantity = 1)
+            CartItem(
+                productId = 1,
+                title = "A",
+                thumbnail = "",
+                price = 100.0,
+                mrp = 120.0,
+                quantity = 2
+            ),
+            CartItem(
+                productId = 2,
+                title = "B",
+                thumbnail = "",
+                price = 50.0,
+                mrp = 50.0,
+                quantity = 1
+            )
         )
 
         val summary = CartCalculator.summarize(items)
