@@ -37,23 +37,33 @@ object LocalRecommender {
             .filter { it.length > 2 && it !in STOP_WORDS }
         if (keywords.isEmpty()) return emptyList()
 
-        // 3. Score each product by how many keywords match its name, brand or category,
-        //    then the best matches first, higher rating first
-        return catalogue
+        // 3. Score each product by how many keywords match its name, brand or category.
+        //    Longer keywords are more specific ("fragrance" beats "men"), so they count more.
+        val scored = catalogue
             .filter { maxPrice == null || it.price <= maxPrice }
             .map { product ->
                 val words = toWords("${product.title} ${product.brand} ${product.category}")
-                // Longer keywords are more specific ("fragrance" beats "men"), so they count more
-                product to keywords.filter { keyword -> matches(keyword, words) }
-                    .sumOf { it.length }
+                val categoryWords = toWords(product.category)
+                ScoredProduct(
+                    product = product,
+                    score = keywords.filter { matches(it, words) }.sumOf { it.length },
+                    matchesCategory = keywords.any { matches(it, categoryWords) }
+                )
             }
-            .filter { (_, score) -> score > 0 }
+            .filter { it.score > 0 }
+
+        // 4. If the question names a category ("phone" -> smartphones), keep only that category,
+        //    so "phone" doesn't also bring earphones or an iPhone charger
+        val candidates = scored.filter { it.matchesCategory }.ifEmpty { scored }
+
+        // 5. Best matches first, then higher rating
+        return candidates
             .sortedWith(
-                compareByDescending<Pair<Product, Int>> { it.second }
-                    .thenByDescending { it.first.rating }
+                compareByDescending<ScoredProduct> { it.score }
+                    .thenByDescending { it.product.rating }
             )
             .take(limit)
-            .map { it.first }
+            .map { it.product }
     }
 
     // Lower-case words without a plural "s": "Womens-Bags" -> ["women", "bag"]
@@ -70,4 +80,11 @@ object LocalRecommender {
         } else {
             words.any { it.contains(keyword) }
         }
+
+    // A product with its match score, and whether a keyword matched its category
+    private data class ScoredProduct(
+        val product: Product,
+        val score: Int,
+        val matchesCategory: Boolean
+    )
 }

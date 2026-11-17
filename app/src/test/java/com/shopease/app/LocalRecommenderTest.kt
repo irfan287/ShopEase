@@ -84,4 +84,25 @@ class LocalRecommenderTest {
             result
         ) // fragrance first, even with a lower rating
     }
+    @Test
+    fun `phone does not return earphones or chargers`() {
+        val earphones = product(10, "Beats Flex Wireless Earphones", "mobile-accessories", 4_006.0, 4.24)
+        val charger = product(11, "Apple iPhone Charger", "mobile-accessories", 1_384.0, 4.15)
+
+        val result = LocalRecommender.recommend(
+            "Suggest a phone under ₹20,000",
+            catalogue + earphones + charger
+        )
+
+        assertEquals(listOf(realme, vivo), result) // same question as the live bug on 16/11
+    }
+
+    @Test
+    fun `accessory search still works when no category matches`() {
+        val charger = product(11, "Apple iPhone Charger", "mobile-accessories", 1_384.0, 4.15)
+
+        val result = LocalRecommender.recommend("charger", catalogue + charger)
+
+        assertEquals(listOf(charger), result)
+    }
 }
