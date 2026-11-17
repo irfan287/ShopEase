@@ -8,6 +8,7 @@ import com.shopease.app.data.repository.AiRepository
 import com.shopease.app.data.repository.CartRepository
 import com.shopease.app.data.repository.ProductRepository
 import com.shopease.app.data.repository.WishlistRepository
+import com.shopease.app.data.repository.toAiErrorMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -104,15 +105,8 @@ class ProductDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _aiSummary.value = aiRepository.askGemini(buildSummaryPrompt(product)).fold(
                 onSuccess = { text -> AiSummaryState.Ready(text) },
-                onFailure = { error ->
-                    AiSummaryState.Error(
-                        when (error) {
-                            is SocketTimeoutException -> "The AI is taking too long to respond. Please try again."
-                            is IOException -> "No internet connection. Please try again."
-                            else -> "AI summary is unavailable right now. Please try again later."
-                        }
-                    )
-                }
+                onFailure = { error -> AiSummaryState.Error(error.toAiErrorMessage()) }
+
             )
         }
     }

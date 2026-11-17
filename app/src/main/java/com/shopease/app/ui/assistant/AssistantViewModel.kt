@@ -11,6 +11,7 @@ import com.shopease.app.data.repository.ChatTurn
 import com.shopease.app.data.repository.EmptyAiReplyException
 import com.shopease.app.data.repository.LocalRecommender
 import com.shopease.app.data.repository.ProductRepository
+import com.shopease.app.data.repository.toAiErrorMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -172,17 +173,7 @@ class AssistantViewModel @Inject constructor(
                 productIds = matches.map { it.id }
             )
         } else {
-            SavedChatMessage(text = friendlyError(error), fromUser = false, isError = true)
+            SavedChatMessage(text = error.toAiErrorMessage(), fromUser = false, isError = true)
         }
-    }
-
-    private fun friendlyError(error: Throwable): String = when {
-        error is SocketTimeoutException -> "The assistant is taking too long to respond. Please try again."
-        error is IOException -> "No internet connection. Please check your network and try again."
-        error is HttpException && (error.code() == 429 || error.code() == 503) ->
-            "The assistant is very busy right now. Please try again in a minute."
-
-        error is EmptyAiReplyException -> "Sorry, I couldn't get an answer for that. Please try asking in a different way."
-        else -> "Sorry, the assistant is unavailable right now. Please try again later."
     }
 }
