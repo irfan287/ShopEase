@@ -42,7 +42,7 @@ class OrderRepositoryImpl @Inject constructor(
         return try {
             val user = sessionManager.currentUser.first()
                 ?: return Result.failure(NotLoggedInException())
-            val cartItems = cartDao.observeCartItems().first().map { it.toCartItem() }
+            val cartItems = cartDao.observeCartItems(user.email).first().map { it.toCartItem() }
             if (cartItems.isEmpty()) return Result.failure(EmptyCartException())
 
             // Same totals the user saw on the Checkout screen, including the coupon

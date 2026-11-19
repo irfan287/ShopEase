@@ -25,6 +25,7 @@ object DatabaseModule {
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase {
         return Room.databaseBuilder(context, AppDatabase::class.java, "shopease.db")
             // Development only: rebuilds the database when its version changes
+            .addMigrations(AppDatabase.MIGRATION_7_8) // keeps users and orders when the cart table changes
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }

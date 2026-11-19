@@ -41,7 +41,7 @@ class OrderRepositoryImplTest {
     ): OrderRepositoryImpl {
         val user = mockk<User>(relaxed = true) { every { email } returns "irfan@test.com" }
         every { sessionManager.currentUser } returns flowOf(if (loggedIn) user else null)
-        every { cartDao.observeCartItems() } returns flowOf(cart)
+        every { cartDao.observeCartItems(any()) } returns flowOf(cart)
         coEvery { orderDao.insertOrderAndClearCart(any()) } returns 42L
         return OrderRepositoryImpl(orderDao, cartDao, sessionManager, orderNotifier)
     }
@@ -70,5 +70,11 @@ class OrderRepositoryImplTest {
 
         assertTrue(result.exceptionOrNull() is NotLoggedInException)
         verify(exactly = 0) { orderNotifier.scheduleStatusUpdates(any()) }
+    }
+    @Test
+    fun `order is built from the logged-in user's cart only`() = runTest {
+        createRepository().placeOrder(details)
+
+        verify { cartDao.observeCartItems("irfan@test.com") }
     }
 }

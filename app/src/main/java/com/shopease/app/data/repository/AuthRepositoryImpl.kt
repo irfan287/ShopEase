@@ -20,9 +20,8 @@ import kotlin.coroutines.cancellation.CancellationException
 class AuthRepositoryImpl @Inject constructor(
     private val api: ProductApiService,
     private val userDao: UserDao,
-    private val cartDao: CartDao,
-    private val sessionManager: SessionManager,
-    private val chatDao: ChatDao
+    private val chatDao: ChatDao,
+    private val sessionManager: SessionManager
 ) : AuthRepository {
 
     override val currentUser: Flow<User?> = sessionManager.currentUser
@@ -93,7 +92,7 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun logout() {
         sessionManager.clear()
-        cartDao.clear()
+        // The cart is saved per user in Room, so it is kept and comes back on the next login
         chatDao.clearAll() // AI chat history is private to the user, so it goes on logout
     }
 

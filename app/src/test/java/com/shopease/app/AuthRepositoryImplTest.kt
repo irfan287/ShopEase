@@ -27,14 +27,13 @@ class AuthRepositoryImplTest {
     // Fakes: no real database, network or DataStore
     private val api: ProductApiService = mockk(relaxed = true)
     private val userDao: UserDao = mockk(relaxed = true)
-    private val cartDao: CartDao = mockk(relaxed = true)
     private val sessionManager: SessionManager = mockk(relaxed = true)
     private val chatDao: ChatDao = mockk(relaxed = true)
 
     // The repository reads currentUser when it is created, so set it first
     private fun createRepository(loggedInUser: User? = null): AuthRepositoryImpl {
         every { sessionManager.currentUser } returns flowOf(loggedInUser)
-        return AuthRepositoryImpl(api, userDao, cartDao, sessionManager, chatDao)
+        return AuthRepositoryImpl(api, userDao, chatDao, sessionManager)
     }
 
     @Test
@@ -84,15 +83,15 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `logout clears session, cart and chat history`() = runTest {
+    fun `logout clears session and chat history but keeps the cart`() = runTest {
         createRepository().logout()
 
         coVerify {
             sessionManager.clear()
-            cartDao.clear()
             chatDao.clearAll()
         }
     }
+
 
     @Test
     fun `demo account name cannot be edited`() = runTest {

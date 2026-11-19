@@ -12,8 +12,8 @@ abstract class OrderDao {
     @Insert
     abstract suspend fun insert(order: OrderEntity): Long
 
-    @Query("DELETE FROM cart_items")
-    abstract suspend fun clearCart()
+    @Query("DELETE FROM cart_items WHERE userEmail = :email")
+    abstract suspend fun clearCart(email: String)
 
     // Newest orders first, only for the given user
     @Query("SELECT * FROM orders WHERE userEmail = :email ORDER BY placedAt DESC")
@@ -23,7 +23,7 @@ abstract class OrderDao {
     @Transaction
     open suspend fun insertOrderAndClearCart(order: OrderEntity): Long {
         val orderId = insert(order)
-        clearCart()
+        clearCart(order.userEmail) // only this user's cart
         return orderId
     }
-}
+    }
